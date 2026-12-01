@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>임용 2차 모의 면접실</title>
+<style>
+:root{
+  --bg:#f2eee7; --paper:#fffefb; --ink:#23262f; --muted:#7b766d; --line:#e2dbcf;
+  --navy:#26335a; --navy-2:#3b4a7a;
+  --mint:#d7ece3; --mint-d:#2f7560;
+  --lav:#e8e1f6; --lav-d:#5f4fa0;
+  --peach:#fae3d6; --peach-d:#b25a33;
+  --butter:#fbf1c9; --butter-d:#8a6a12;
+  --rose:#f7dbe0; --rose-d:#a83c52;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --serif:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","AppleMyungjo","Batang","바탕",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+.hidden{display:none!important}
+
+/* ---------- 공통 상단바 ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(242,238,231,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.phase{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--navy)}
+.phase .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--navy);color:#fff;letter-spacing:.02em}
+.who{font-size:13px;color:var(--muted)}
+.spacer{flex:1}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:26px;letter-spacing:.02em;color:var(--navy);min-width:92px;text-align:right}
+.timer.warn{color:var(--peach-d)}
+.timer.over{color:var(--rose-d)}
+.timer small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0;text-align:right;margin-top:-2px}
+
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:15px;background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.06),inset 0 0 0 1px var(--line);transition:transform .08s,box-shadow .15s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.navy{background:var(--navy);color:#fff;box-shadow:none}
+.btn.mint{background:var(--mint);color:var(--mint-d);box-shadow:none}
+.btn.lav{background:var(--lav);color:var(--lav-d);box-shadow:none}
+.btn.peach{background:var(--peach);color:var(--peach-d);box-shadow:none}
+.btn.rose{background:var(--rose);color:var(--rose-d);box-shadow:none}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--muted);padding:8px 10px}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.iconbtn{border:0;background:transparent;font-size:20px;padding:6px 8px;border-radius:10px;color:var(--muted)}
+.iconbtn:hover{background:#0000000a}
+
+/* ---------- 시작 화면 ---------- */
+.lobby{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.lobby-card{width:min(560px,100%);background:var(--paper);border-radius:22px;padding:34px 32px 26px;box-shadow:0 18px 50px -24px rgba(38,51,90,.35),0 0 0 1px var(--line)}
+.lobby-kicker{font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--lav-d)}
+.lobby h1{margin:6px 0 4px;font-size:30px;line-height:1.25;color:var(--navy);letter-spacing:-.02em}
+.lobby p.sub{margin:0 0 22px;color:var(--muted);font-size:14.5px;line-height:1.6}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--navy)}
+.field input{width:100%;font-size:19px;padding:13px 15px;border-radius:12px;border:1.5px solid var(--line);background:#fff;outline:none}
+.field input:focus{border-color:var(--navy-2)}
+.fields{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
+.field input.pin{letter-spacing:.35em;text-align:center}
+.lobby-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+.lobby-actions .btn{padding:15px 18px;font-size:16px;text-align:left;display:flex;align-items:center;gap:12px}
+.lobby-actions .btn .ico{font-size:20px;width:26px;text-align:center}
+.lobby-actions .btn .t small{display:block;font-weight:600;font-size:12.5px;opacity:.8;margin-top:2px}
+.lobby-foot{display:flex;align-items:center;justify-content:space-between;margin-top:20px;font-size:12.5px;color:var(--muted)}
+.conn{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#bbb;display:inline-block}
+.dot.on{background:#3aa57f}.dot.off{background:#d0a03a}.dot.err{background:#d0465f}
+.brand{font-weight:800;letter-spacing:.12em;font-size:11px;color:#b5ad9f}
+.usage{margin-top:14px;font-size:13px;color:var(--muted);line-height:1.6;background:#f7f4ee;border-radius:12px;padding:10px 12px}
+.usage b{color:var(--navy)}
+
+/* ---------- 시험지 ---------- */
+.stage{max-width:1080px;margin:0 auto;padding:18px 16px 140px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.tab{border:0;background:#fff;border-radius:99px;padding:8px 16px;font-weight:700;font-size:14px;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.tab.on{background:var(--navy);color:#fff;box-shadow:none}
+.tab:disabled{opacity:.4;cursor:not-allowed}
+.sheet-wrap{position:relative;margin:0 auto;max-width:860px}
+.sheet{position:relative;background:var(--paper);border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 40px -22px rgba(38,51,90,.35),0 0 0 1px #e8e2d7;padding:44px 50px 60px;min-height:1000px;user-select:none;-webkit-user-select:none}
+.sheet .ink{position:absolute;left:0;top:0;z-index:5;touch-action:none}
+.sheet.pan .ink{pointer-events:none}
+.sheet.locked .ink{pointer-events:none}
+.ex-head{border-top:3px double var(--navy);border-bottom:1px solid var(--navy);padding:12px 0 10px;margin-bottom:26px;display:flex;align-items:flex-end;gap:16px}
+.ex-head .tt{flex:1}
+.ex-head .tt .s1{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.ex-head .tt .s2{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-.01em;margin-top:2px}
+.ex-head .no{border:1px solid var(--navy);border-radius:4px;padding:6px 10px;font-size:12px;color:var(--navy);min-width:150px}
+.ex-head .no b{display:inline-block;width:70px;border-bottom:1px solid #9aa;margin-left:6px}
+.q{margin-bottom:62px}
+.q:last-child{margin-bottom:10px}
+.q-head{font-size:16.5px;line-height:1.7;font-weight:500}
+.q-head .lab{color:var(--navy);font-weight:800;margin-right:6px}
+.q-head .lab::before{content:"["}.q-head .lab::after{content:"]"}
+.box{margin-top:10px;border:1px solid #b9b3a6;border-radius:8px;padding:14px 18px;font-family:var(--serif);font-size:15.5px;line-height:1.85;color:#2b2b2b;background:#fff}
+.box .p{text-indent:1em}
+.box .p + .p{margin-top:2px}
+.box .sp{display:grid;grid-template-columns:auto 1fr;column-gap:.35em}
+.box .sp .who2{white-space:nowrap}
+.box .mk{display:grid;grid-template-columns:auto 1fr;column-gap:.45em}
+.box .fn{font-family:var(--sans);font-size:12.5px;color:#555;line-height:1.6}
+.box .fn:first-of-type{margin-top:6px}
+.box .plain{}
+.after{margin-top:8px;font-size:15px;line-height:1.75}
+.qs-title{font-size:20px;font-weight:800;color:var(--navy);margin:4px 0 14px}
+.qs-q{font-size:16.5px;line-height:1.75;margin:26px 0 0;display:grid;grid-template-columns:auto 1fr;column-gap:.5em}
+.qs-q b{color:var(--navy)}
+.memo-sheet .ruled{height:1600px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#ece6da 43px,#ece6da 44px)}
+.code{position:absolute;right:18px;bottom:14px;font-size:11px;color:#b7b0a3;letter-spacing:.05em}
+
+/* 필기 도구 */
+.toolbar{position:sticky;top:calc(var(--tbh,62px) + 6px);z-index:25;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border-radius:14px;padding:6px;box-shadow:0 6px 20px -12px rgba(0,0,0,.25),0 0 0 1px var(--line);width:max-content;max-width:100%;margin:0 auto 14px}
+.tool{border:0;background:transparent;border-radius:10px;padding:7px 10px;font-size:13.5px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.tool.on{background:var(--lav);color:var(--lav-d)}
+.sw{width:16px;height:16px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #0002}
+.sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+
+/* 좌우 분할 화면 (구상실·평가실) */
+.shell{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.shell .topbar{position:relative}
+.toolrow{padding:8px 12px 0;display:flex;justify-content:center}
+.toolrow .toolbar{position:static;margin:0}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;padding:10px 12px 12px;max-width:1500px;width:100%;margin:0 auto}
+.pane{position:relative;overflow:auto;min-height:0;border-radius:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pane-tabs{position:sticky;top:0;z-index:8;display:flex;gap:6px;padding:0 0 8px;background:var(--bg)}
+.split .sheet{min-height:0;padding:30px 30px 70px}
+.split .ex-head{flex-direction:row;align-items:flex-end;margin-bottom:20px}
+.split .ex-head .s2{font-size:19px}
+.split .ex-head .no{min-width:118px}
+.split .q{margin-bottom:46px}
+.split .q-head{font-size:15.5px}
+.split .box{font-size:14.5px;padding:12px 15px}
+.split .qs-q{font-size:15.5px}
+.shell .dock{position:static}
+@media (max-width:760px), (orientation:portrait) and (max-width:1024px){
+  .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+}
+@media (max-width:760px){ .split .sheet{padding:22px 18px 60px} }
+
+/* 한 장 화면 맞춤 */
+.shell .topbar-in{padding:6px 14px;max-width:none}
+.shell .toolbar{position:static;margin:0;box-shadow:0 0 0 1px var(--line);padding:4px;border-radius:12px}
+.shell .tool{padding:6px 10px}
+.shell .split{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:10px;padding:8px 10px 10px;max-width:none}
+.shell .pane{overflow:hidden;border-radius:4px}
+.fit{position:absolute;left:0;top:0;transform-origin:0 0;padding:20px 28px 24px!important;min-height:0!important;border-radius:4px;overflow:hidden}
+.fit .pf-in{height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:.6em}
+.fit .pf-in.measure{height:auto;justify-content:flex-start}
+.fit .ex-head{margin:0;padding:.45em 0 .4em;flex-direction:row!important;align-items:flex-end!important;gap:1em}
+.fit .ex-head .s1{font-size:.68em}
+.fit .ex-head .s2{font-size:1.22em;margin-top:0}
+.fit .ex-head .no{font-size:.7em;min-width:10em;padding:.3em .6em}
+.fit .ex-head .no b{width:5em}
+.fit .q{margin:0}
+.fit .q-head{font-size:1em;line-height:1.55}
+.fit .box{font-size:.95em;line-height:1.6;padding:.5em .85em;margin-top:.35em;border-radius:6px}
+.fit .fn{font-size:.82em}
+.fit .after{font-size:.95em;line-height:1.55;margin-top:.3em}
+.fit .qs-q{font-size:1.05em;margin-top:1.1em}
+.fit .code{font-size:9px;right:10px;bottom:5px}
+.fit.memo-sheet .ruled{flex:1;height:auto;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 32px,#e6dfd1 32px,#e6dfd1 34px)}
+.fit.qsheet .pf-in{justify-content:flex-start;gap:1.1em}
+.fit.qsheet .qs-q{margin-top:.4em}
+.fit.memo-sheet .pf-in{justify-content:flex-start}
+.fitcard{position:relative;width:100%;overflow:hidden}
+.seg{display:flex;gap:6px}
+
+/* 오버레이 */
+.veil{position:fixed;inset:0;z-index:60;background:rgba(35,38,47,.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px}
+.veil-card{background:var(--paper);border-radius:20px;padding:28px 28px 22px;width:min(520px,100%);box-shadow:0 30px 80px -30px #000a;max-height:90vh;overflow:auto}
+.veil-card h2{margin:0 0 6px;color:var(--navy);font-size:22px}
+.veil-card p{color:var(--muted);line-height:1.65;font-size:14.5px;margin:6px 0}
+.veil-card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.veil-card .big{font-size:52px;text-align:center;margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:12px 0}
+.kv span:nth-child(odd){color:var(--muted)}
+
+/* 하단 진행바 (평가실) */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,254,251,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.dock-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{font-size:13px;font-weight:700;padding:7px 11px;border-radius:10px;background:#f1ede5;color:var(--muted);font-variant-numeric:tabular-nums}
+.step.cur{background:var(--navy);color:#fff}
+.step.done{background:var(--mint);color:var(--mint-d)}
+.rec{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--rose-d)}
+.rec .r{width:10px;height:10px;border-radius:50%;background:var(--rose-d);animation:blink 1.2s infinite}
+.rec.off{color:var(--muted)}.rec.off .r{background:#bbb;animation:none}
+@keyframes blink{50%{opacity:.25}}
+.meter{width:70px;height:6px;border-radius:9px;background:#eee;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fd1b8,#f0a07a)}
+
+/* 카드/목록 */
+.page{max-width:980px;margin:0 auto;padding:22px 16px 80px}
+.page h2{color:var(--navy);margin:6px 0 4px;font-size:24px}
+.page .lead{color:var(--muted);margin:0 0 18px;font-size:14.5px}
+.card{background:var(--paper);border-radius:16px;padding:18px 20px;box-shadow:0 0 0 1px var(--line);margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.list-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--line);margin-bottom:8px;cursor:pointer}
+.list-item:hover{box-shadow:0 0 0 2px var(--lav)}
+.list-item .nm{font-weight:800;font-size:16px;color:var(--navy);min-width:64px}
+.list-item .meta{flex:1;font-size:13px;color:var(--muted);line-height:1.5}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:#eee;color:#666;white-space:nowrap}
+.pill.live{background:var(--peach);color:var(--peach-d)}
+.pill.done{background:var(--mint);color:var(--mint-d)}
+.pill.ev{background:var(--lav);color:var(--lav-d)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:88px 1fr 64px;align-items:center;gap:10px;font-size:13.5px}
+.bar .tr{height:12px;border-radius:9px;background:#f0ebe2;position:relative;overflow:hidden}
+.bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--lav-d)}
+.bar .tr i.over{background:var(--peach-d)}
+.bar .tr .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:#0004}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.sheet{padding:30px 22px 50px}.ex-head{flex-direction:column;align-items:flex-start}.timer{font-size:22px}}
+audio{width:100%;margin-top:6px}
+.empty{color:var(--muted);font-size:14px;padding:16px;text-align:center}
+
+/* 평가표 */
+.rb-item{padding:10px 0;border-top:1px dashed var(--line)}
+.rb-head{margin:16px 0 2px;padding:6px 10px;border-radius:8px;background:var(--lav);color:var(--lav-d);font-weight:800;font-size:14px}
+.rb-head:first-of-type{margin-top:4px}
+.rb-head + .rb-item{border-top:0}
+.rb-item:first-child{border-top:0}
+.rb-label{font-weight:700;font-size:14.5px;margin-bottom:8px}
+.rb-label small{font-weight:500;color:var(--muted);margin-left:6px}
+.scores{display:flex;gap:6px;flex-wrap:wrap}
+.scores button{width:40px;height:38px;border-radius:10px;border:0;background:#f1ede5;font-weight:800;color:var(--muted)}
+.scores button.on{background:var(--lav-d);color:#fff}
+.checks label{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:4px 0;line-height:1.5}
+.checks input{width:18px;height:18px;margin-top:2px;accent-color:var(--lav-d)}
+.rb-item textarea{width:100%;min-height:74px;border-radius:10px;border:1.5px solid var(--line);padding:10px 12px;font-size:14.5px;line-height:1.6;resize:vertical;outline:none}
+.rb-item textarea:focus{border-color:var(--lav-d)}
+.ev{border-radius:12px;background:#faf8f3;padding:12px 14px;margin-top:8px;font-size:14px;line-height:1.6}
+.ev .h{display:flex;justify-content:space-between;font-weight:800;color:var(--navy);margin-bottom:4px}
+.ev .h span{font-weight:600;color:var(--muted);font-size:12.5px}
+.ev .r{color:#444}
+.ev .r b{color:var(--lav-d)}
+.notice{font-size:12.5px;color:var(--butter-d);background:var(--butter);border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.55}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:90;background:#23262fe8;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;box-shadow:0 10px 30px -10px #000a;animation:tin .2s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+.set-row{margin-bottom:14px}
+.set-row label{display:block;font-weight:700;font-size:13px;color:var(--navy);margin-bottom:6px}
+.set-row input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);font-size:14px}
+.set-row .two{display:flex;gap:10px}
+.set-row .two>div{flex:1}
+details.help{font-size:13.5px;color:#555;line-height:1.7;background:#f7f4ee;border-radius:12px;padding:10px 14px}
+details.help summary{font-weight:700;color:var(--navy);cursor:pointer}
+details.help ol{padding-left:20px;margin:8px 0}
+.qmini{font-size:14px;line-height:1.65;margin:8px 0 0}
+.qmini .lab{font-weight:800;color:var(--navy)}
+.qmini .src{color:var(--muted);font-size:12px;margin-left:4px}
+.small-sheet{transform-origin:top left}
+
+/* 채점기준표 */
+.rs-total{position:sticky;top:calc(var(--tbh,56px) + 6px);z-index:5;background:var(--navy);color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:700;margin-bottom:6px}
+.rs-total b{font-size:20px;margin:0 2px}
+.rs-sec{border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;margin-top:12px;background:#fff}
+.rs-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:var(--navy);font-size:15.5px;margin-bottom:8px}
+.rs-sum{font-size:13px;color:var(--lav-d);font-weight:800;font-variant-numeric:tabular-nums}
+table.rs{width:100%;border-collapse:collapse;font-size:13.5px}
+table.rs th{background:#f4f1ea;color:var(--muted);font-weight:700;font-size:12px;text-align:left;padding:6px 8px;border:1px solid var(--line)}
+table.rs td{border:1px solid var(--line);padding:8px;vertical-align:top;line-height:1.5}
+.rs-d{color:#444;margin-top:2px}
+.rs-lv{color:var(--muted);font-size:12px;margin-top:3px}
+.rs-max{text-align:center;font-weight:800;color:var(--navy)}
+.grades{display:flex;gap:4px;flex-wrap:nowrap}
+.grades button{border:0;border-radius:8px;background:#f1ede5;color:var(--muted);font-weight:800;font-size:12.5px;padding:6px 5px;min-width:34px;line-height:1.1;white-space:nowrap}
+.grades button small{display:block;font-size:10px;font-weight:600;opacity:.8}
+.grades button.on{background:var(--lav-d);color:#fff}
+.rs-sub{font-size:13px;font-weight:800;color:var(--navy);margin:10px 0 4px}
+.rs-sub small{font-weight:500;color:var(--muted);margin-left:4px}
+.rs-checks label{font-size:13.5px;padding:2px 0}
+textarea.rs-note{width:100%;min-height:64px;margin-top:8px;border-radius:10px;border:1.5px solid var(--line);padding:9px 11px;font-size:14px;line-height:1.6;resize:vertical;outline:none;font-family:inherit}
+textarea.rs-note:focus{border-color:var(--lav-d)}
+.ev-sec{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.ev-st{font-weight:800;color:var(--navy);font-size:13.5px}
+.ev-st span{color:var(--lav-d);margin-left:4px}
+.ev-g{font-size:13px;color:#444;margin-top:2px}
+.ev-miss{font-size:12.5px;color:var(--peach-d);margin-top:2px}
+.ev-note{font-size:14px;margin-top:4px;line-height:1.65}
+.ev-gs{color:var(--navy)!important}
+.ev-tot{color:var(--lav-d);font-size:15px}
+
+/* 체크리스트(채점틀) */
+.ck-part{margin:18px 0 4px;font-weight:800;font-size:15px;color:#fff;background:var(--navy);border-radius:8px;padding:6px 12px}
+.ck-part:first-child{margin-top:2px}
+table.ck td{vertical-align:middle}
+.ck-q{font-size:13.5px;line-height:1.5}
+.marks{display:flex;gap:4px}
+.marks button{width:34px;height:32px;border:0;border-radius:8px;background:#f1ede5;color:var(--muted);font-weight:800;font-size:15px}
+.marks button.mk-o.on{background:#2f7560;color:#fff}
+.marks button.mk-s.on{background:#c98a1b;color:#fff}
+.marks button.mk-x.on{background:#b0405a;color:#fff}
+textarea.ck-fb{width:100%;min-height:32px;border-radius:8px;border:1.5px solid var(--line);padding:5px 8px;font-size:13.5px;line-height:1.5;resize:none;overflow:hidden;outline:none;font-family:inherit;display:block}
+textarea.ck-fb:focus{border-color:var(--lav-d)}
+.ck-time{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:0 0 8px;font-variant-numeric:tabular-nums}
+.ck-time b{color:var(--navy);margin-right:3px}
+details.ck-more{margin-top:16px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}
+details.ck-more summary{cursor:pointer;font-weight:800;color:var(--navy);font-size:14.5px}
+details.ck-more summary small{font-weight:500;color:var(--muted)}
+.rs-total-in{float:right;font-size:13px;color:var(--lav-d)}
+.ev-row{display:grid;grid-template-columns:22px 1fr;gap:6px;margin-top:5px;font-size:13.5px}
+.ev-row>span{font-weight:800;text-align:center}
+.ev-q{color:#555}
+.mk-o{color:#2f7560}.mk-s{color:#c98a1b}.mk-x{color:#b0405a}.mk-n{color:#bbb}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   문항 은행 : 면접레시피 실전 모의고사 1~50회
+   r: 회차, g: 구상형 1·2·3번 [{q 문항, b 제시문 줄들, a 제시문 아래 소문항}], j: 즉답형 {b 제시문, q 질문지 문항}
+   ========================================================= */
+const BANK = [{"r":1,"g":[{"q":"다음 제시문의 상황에서 담임 교사로서 A 학생과 학급 학생들에 대한 지도 방안을 각각 2가지씩 말하시오.","b":["학급 단체 대화방에 A 학생의 얼굴이 합성된 우스꽝스러운 영상이 올라왔다. 많은 학생들이 해당 영상에 재미있다는 반응을 보였고, 일부 학생은 이를 다른 반 친구들에게도 공유하였다. 당사자인 A 학생은 아무 말 없이 대화방을 나간 뒤, 다음 날에는 학교에 오기 싫다며 미인정 결석을 하였다."]},{"q":"제시문 속 학생들의 발언을 통해 추론할 수 있는 학급 내 문제점을 말하고, 담임 교사로서 해결 방안을 2가지 제시하시오.","b":["-고교학점제 시행 이후 학급에 관한 학생들의 의견 중 일부-","학생 1 : 고민이 있어도 담임 선생님께서 나를 아실까 싶어서 쉽게 말씀을 드리기가 어려워요.","학생 2 : 반에서 친해지고 싶은 친구들이 있는데 선택 과목이 모두 달라서 친해질 기회가 없어요."]},{"q":"두 교사 중 자신의 생각과 비슷한 교사의 입장을 선택하고 그 이유를 말하시오. 또한, AI 활용 수업에서 학생의 주도성과 사고력을 높일 수 있는 방안을 1가지 제시하시오.","b":["A 교사 : AI에 지나치게 의존하다 보면 학생들은 스스로 생각하는 힘을 기르기 어려워집니다. 4차 산업 시대에는 자신만의 창의적인 사고와 표현 역량이 더욱 중요하다고 생각합니다.","B 교사 : AI는 학생들이 스스로 질문하고 판단하는 힘을 기르는 훌륭한 도구입니다. 사용자의 역량에 따라 결과물의 질이 달라지므로 정확한 판단을 통해 효율적인 사용법을 익혀야 합니다."]}],"j":{"b":["최근 학년 단위로 휴대전화 사용을 제한하는 생활지도를 시행한 뒤, 한 학부모가 특정 교사가 학생에게 공개적으로 주의를 줘 창피를 줬다며 민원을 제기하였다. 이에 대해 학년 회의에서 A 교사는 오해를 풀기 위해 먼저 상황을 해명하고, 학생과 학부모에게 사과하는 태도가 필요하다고 주장했다. 반면 B 교사는 교사의 판단에 따른 지도였으므로, 교사의 권위를 지키기 위해 정중하지만 단호한 입장 표명이 필요하다고 맞섰다."],"q":["A, B 교사 중 본인의 입장에 부합하는 교사를 선택하고 그 이유를 제시하시오.","본인이 제3자라면 A 교사와 B 교사의 의견 차이를 조율하기 위해 학년 회의에서 어떤 방식으로 의견을 정리할 것인지 말하시오."]}},{"r":2,"g":[{"q":"다음 제시문에서 A 학생의 태도에 나타난 문제점을 말하고, 김 교사의 입장에서 A 학생과 다른 학생들에 대한 지도 방안을 각각 1가지씩 말하시오.","b":["김 교사는 생태환경 동아리 활동에서 학생들에게 지역 주민 대상 설문조사 과제를 제시하였다. 그러나 학생 A는 해당 활동이 자신이 원하지 않는 일이라며 참여를 거부하였고 별다른 역할도 맡지 않았다. 다른 부원들에게는 참여할 생각이 없다는 말만 반복하였으며, 면담을 시도한 김 교사에게는 활동 참여는 개인의 자유인데 왜 혼나야 하는지 모르겠다며 오히려 화를 내었다."]},{"q":"제시문과 같은 상황에서 교과 교사로서 취할 수 있는 문제 해결 방안 2가지를 제시하시오. 또한, 두 학생의 반응을 모두 고려하여 학급 전체의 학습 분위기를 높이기 위한 방안 1가지를 말하시오.","b":["학생 1 : 학교에서 배우는 내용은 너무 쉬워요. 설명도 천천히 하시니까 자꾸 수업이 지루해져요.","학생 2 : 저는 학원을 안 다니는데 간략하게만 설명을 해주셔서 수업을 따라가기 어려워요."]},{"q":"두 교사 중 자신의 평가관에 부합하는 교사를 선택하고 그 이유를 말하시오. 또한, 선택한 평가 방식에 관한 전문성을 기르기 위해 향후 어떠한 노력을 기울일 것인지 1가지 말하시오.","b":["A 교사 : 성취 기준에 따라 채점 기준을 명확히 제시하고, 학생들에게 객관적인 기준을 안내하는 것이 공정한 평가를 위해 가장 중요합니다.","B 교사 : 학생의 변화와 노력, 성장 과정을 함께 반영하는 평가가 필요합니다. 이러한 평가가 학생들에게 더 깊은 성찰을 유도할 수 있습니다."]}],"j":{"b":["김 교사는 학급 독서 프로젝트의 일환으로, 학생들이 제작한 영상 콘텐츠를 학교 홈페이지에 탑재하고자 하였다. 그러나 교감은 완성도가 낮은 영상을 외부에 공개하면 학교 이미지에 부정적인 영향을 줄 수 있다며 이를 반대하였다. 반면, 김 교사는 학생들이 직접 기획하고 제작한 과정을 존중하며, 그 결과를 공유하는 것이 교육적으로 의미 있는 경험이라고 판단하였다."],"q":["김 교사의 입장에서 교감을 설득할 수 있는 논리적인 이유를 2가지 말하시오.","학생 콘텐츠를 외부에 공개할 때 발생할 수 있는 문제점 1가지와 그에 대한 예방 방안을 말하시오."]}},{"r":3,"g":[{"q":"다음 제시문을 읽고 학생들의 학교 생활과 관련 나타날 수 있는 문제점을 2가지 제시하고, 학생들의 활동 참여를 독려하고 책임감을 높이기 위한 교사의 지도 방안을 2가지 제시하시오.","b":["학교에서는 매주 '자율 동아리 활동' 시간을 운영하고 있다. 일부 학생들은 동아리 시간에 특별한 활동 계획을 세우지 않고, 모둠원끼리 모여 잡담하거나 별다른 목적 없이 시간을 보내는 경우가 많다. 동아리 지도 교사는 자율성을 존중하되, 학생들의 책임감을 높이기 위해 고민하고 있다."]},{"q":"다음 제시문을 읽고 교사가 인식해야 할 디지털 시대의 교육 문제를 1가지 제시하고, 교사가 디지털 환경에 맞는 전문성을 신장하기 위해 실천할 수 있는 노력 방안을 2가지 제시하시오.","b":["학교에서는 최근 디지털 매체 활용이 급격히 확산되면서, 학생들이 과제를 수행하거나 정보를 탐색할 때 AI 도구, 인터넷 자료를 광범위하게 활용하는 사례가 늘고 있다. 하지만 일부 학생들은 정보를 수집하는 과정에서 주체적으로 판단하거나 비판적으로 검토하는 노력이 부족해 보이는 모습도 나타나고 있다. 교사들은 이러한 변화를 체감하고 있으며, 변화하는 디지털 환경 속에서 지도 방법을 고민하고 있다."]},{"q":"다음 제시문의 교사 중 본인이 더 공감하는 입장을 선택하고 그 이유를 제시하시오. 또한, 선택한 입장을 바탕으로 학교 현장에서 실천할 수 있는 구체적인 교육활동을 1가지 제시하시오.","b":["A 교사 : 고교학점제와 사회 변화에 맞추어 학교는 다양한 선택과 맞춤형 진로 지원을 강화해야 한다.","B 교사 : 급격한 변화에도 학교는 학생들의 기본 생활 습관과 공동체 정신을 지키는 역할이 중심이 되어야 한다."]}],"j":{"b":["고등학교 2학년 선택 과목 수업을 맡은 김 교사는, 일부 학생들이 수업시간에서 보이는 수업 태도에 문제가 있다고 생각하여 담임교사에게 협조를 요청했다. 그러나 담임교사는 \"수업 시간 문제는 각 교사가 알아서 해결해야지, 내가 따로 간섭할 건 없다.\"라고 말하며 관심을 보이지 않았다. 이후에도 해당 학생들의 태도는 개선되지 않고 있다."],"q":["담임교사가 해당 반응을 보인 이유를 예상하고 비판하시오.","내가 김 교사라면 담임교사에게 협조를 구할 수 있는 방안을 제시하시오."]}},{"r":4,"g":[{"q":"제시문을 읽고 학교 현장에서 에듀테크 활용 수업 관련 겪고 있는 어려움을 1가지 말하고 이를 해결하기 위한 노력 방안을 3가지 제시하시오.","b":["최근 한 설문조사에서 학생들을 대상으로 조사한 결과를 발표하였다. 에듀테크 활용 수업은 학생들의 *행동적 참여를 낮추는 결과를 보였다. 교과 성적이 낮은 학생들에게는 *인지적 참여에 긍정적인 영향을 미쳤으나 교과 성적이 중간 정도인 학생들에게는 행동적 참여에 부정적인 영향을 미쳤다. 또한, 대부분 교과에서 유의미한 영향을 미치지 못했으며 수학과 과학 교과의 행동적 참여에서는 오히려 부정적인 영향을 보였다.","*행동적 참여 : 학급 규칙을 지키는 등 친사회적 행동 등","*인지적 참여 : 지식, 기능, 기술을 배우고 숙련하기 위한 학생들의 심리적 투자와 노력 등"]},{"q":"학생들에게 독서 교육이 필요한 이유를 1가지 말하시오. 또한, 제시문을 읽고 교사로서 학생들의 독서 활성화를 위한 노력 방안을 구체적으로 2가지 말하시오.","b":["최근 학교에 태블릿을 활용하여 공부, 독서를 하는 학생들이 급격히 증가했다. 이전에는 종이 책, 종이 잡지만이 독서의 영역이라고 생각하였다면, 최근 조사 결과에서는 학생들이 웹툰, 웹진, 소셜미디어 등도 모두 독서의 영역으로 인식하고 있는 것으로 나타났다. 또한 오디오북, 챗북 등도 독서에 해당한다고 응답한 비율이 적지 않아 독서의 개념과 범위에 대한 인식이 변하고 있는 것으로 나타났다."]},{"q":"다음 제시문의 두 교사의 관점 중 자신의 가치관에 비추어 선호하는 교사를 선택하고 이유를 말하시오. 또한, 이를 바탕으로 자신이 실현할 교사상에 대해 이야기하시오.","b":["A 교사 : 교사는 누구보다도 시대의 흐름을 가장 빠르게 적극적으로 받아들여야 합니다.","B 교사 : 교사는 느리더라도 숙고하여 신중하게 시대의 흐름을 받아들여야 합니다."]}],"j":{"b":["찬영이는 평소 수업 시간에 주로 잠을 자거나 수업과 무관한 행동을 하는 학생이다. 어느 날 찬영이가 공부를 열심히 해보고 싶다고 김 교사를 찾아왔고, 김 교사는 필요한 책을 제공하거나 공부법을 알려주는 등 따로 시간을 내어 최대한 많은 도움을 주고자 노력했다. 하지만 김 교사는 일주일 뒤 찬영이가 평소와 똑같은 모습으로 행동하는 것을 보았다. 김 교사는 다시 열심히 해보자고 찬영이를 독려할지, 시간을 두고 찬영이를 지켜볼지 고민이 되었다."],"q":["자신이 생각하는 교사의 역할을 말하고 제시문 속 상황에서 어떻게 행동할 것인지 말하시오.","위와 같이 행동했을 때 유의점을 2가지 말하시오."]}},{"r":5,"g":[{"q":"다음은 박 교사가 3월에 학급 학생들을 대상으로 상담을 진행한 내용의 일부이다. 제시문의 각 학생들에 대한 구체적인 지도 방안을 1가지씩 제시하고, 상담 내용을 종합적으로 고려하여 전체 학급 대상의 지도 방안을 1가지 말하시오.","b":["• 다솜 : 저는 방송연예특성화 고등학교에 가고 싶었는데 부모님이 반대하셔서 인문계 고등학교로 왔어요. 제가 원해서 온 학교가 아니라 학교에 오는 게 싫어요.","• 혜인 : 저는 겉으로는 티가 안 나는데, 사실 집중력이 많이 부족해요. 여태까지는 그럭저럭 괜찮은 성적을 받았지만 고등학교 생활은 처음이라 많이 불안해요.","• 지연 : 다른 친구들은 벌써 단짝을 만든 것 같은데 저만 친구가 없는 것 같아요. 이미 친해진 애들 사이에 굳이 끼는 게 눈치가 보여요."]},{"q":"우리나라의 교육이념인 '홍익인간(弘益人間)'은 인성교육의 중요성을 전제한다. 인성교육에 필요한 교사의 역량 2가지를 말하고, 해당 역량들을 가정과 연계하여 어떻게 교육활동으로 실현할 것인지 각각 1가지씩 말하시오.","b":[]},{"q":"다음 제시문의 교사 중 자신의 가치관에 비추어 더 선호하는 교사를 선택하고 그 이유를 말하시오. 또한, 선택한 입장을 중심으로 향후 교사로서 전문성을 기를 수 있는 방안을 2가지 제시하시오.","b":["임 교사 : 에듀테크 기술은 학생들에게 신선함을 제공합니다. 4차 산업혁명이라는 시대의 흐름을 수용하여 신기술을 교육에 도입해 진보된 교수법을 적용하는 것이 중요합니다.","김 교사 : 교육은 고전적인 방식을 통해서도 효과적으로 이루어질 수 있습니다. 학생들의 시선을 사로잡기 위해서는 수업을 이끌어나가는 교사의 강의 전달력이 가장 중요합니다."]}],"j":{"b":["김 교사는 우연히 자신의 반 학생인 수지가 SNS에 김 교사를 조롱하는 게시글을 올렸다는 사실을 알게 되었다. 김 교사가 자신의 수업 태도를 지적한 것이 기분이 나쁘다는 내용이었다. 김 교사는 한 차례 수지를 불러 잘못된 행동을 고칠 것을 말하였으나 이후에도 수지의 태도는 나아지지 않았다. 오히려 수지가 김 교사를 비방하는 게시글을 올리는 횟수는 더욱 많아졌다."],"q":["자신이 생각하는 생활지도의 가장 중요한 원칙을 말하고, 제시문 속의 김 교사라면 어떻게 행동할 것인지 말하시오.","위와 같이 행동했을 때의 유의점을 말하시오."]}},{"r":6,"g":[{"q":"김 교사는 학생 대상으로 학교생활에 관한 설문조사를 진행하던 중, 다음과 같은 관계 문제를 발견하였다. 아래 학생들이 겪고 있는 관계 문제와 이에 대한 지도 방안을 학생별로 각각 1가지씩 제시하시오.","b":["A 학생 : 학교에서 친구들이 혹시 저를 싫어할까 봐 걱정이 많이 돼요. 왕따가 되고 싶지 않아요.","B 학생 : 우리 반 담임 선생님을 바꿔주세요. 아는 것도 없으면서 너무 꼰대 같고 답답해요."]},{"q":"다음 제시문을 읽고 미래교육을 위해 교사에게 필요한 자세 1가지와 이와 관련된 전문성 향상 계획을 1가지 말하시오.","b":["2022 개정 교육과정은 '포용성과 창의성을 갖춘 주도적인 사람으로 성장'하는 것에 중점을 두고 개발되었다. 특히, 학생들이 미래 대응을 위한 기초 소양 및 역량을 함양하도록 교육을 강화하였다. 이러한 상황에서 교사들에게 다양한 자세가 요구되고 있다."]},{"q":"다음 제시문의 교사 중 본인의 교사상에 근거하여 가장 중요하다고 생각하는 가치가 무엇인지 선택하고 이유를 제시하시오. 이를 바탕으로 자신이 실현할 교육활동 1가지를 이야기하시오.","b":["A 교사 : 학생이 자기주도성을 함양하도록 하는 것이 중요합니다.","B 교사 : 학생이 창의와 혁신을 함양하도록 하는 것이 중요합니다.","C 교사 : 학생이 포용성과 시민성을 함양하도록 하는 것이 중요합니다."]}],"j":{"b":["이 교사는 동학년에서 생활지도 방식이 독특하기로 유명하다. 평소에 선생님들이 이 교사에게 학급 학생들의 잘못된 생활 태도에 대한 지도를 요청하면, 이 교사는 학급 자율성을 존중하자는 말을 하며 이에 불쾌한 기색을 보였다. 하루는 박 교사가 복도를 지나가다 이 교사의 반에서 학생들이 다투는 것을 목격하였고, 박 교사는 이 상황의 개입 여부가 고민스러웠다."],"q":["자신이 생각하는 교사의 역할을 말하고, 자신이 박 교사라면 제시문 속 상황에서 어떻게 행동할 것인지 말하시오.","위와 같이 행동했을 때 유의점을 2가지 말하시오."]}},{"r":7,"g":[{"q":"다음은 신규교사 이 교사의 교단일기이다. 다음 내용을 읽고 이 교사의 문제점을 2가지 말하시오. 또 자신이 이 교사라면 이러한 어려움을 어떻게 해결할 것인지 3가지 제시하시오.","b":["우리 반은 하루도 조용히 지나가는 일이 없다. 오늘은 A 학생이 와서 B 학생에게 뺨을 맞았다고 했다. 자초지종을 들어보니 수업이 끝난 후 운동장에서 놀다가 서로 싸우게 된 것이었다. 제발 싸우더라도 학교 밖에서 싸웠으면 좋겠다. 나에게 구구절절하게 이야기하는 것도 싫고, 그냥 117에 신고하거나 집에 가서 부모님께 얘기하고 알아서 해결했으면 좋겠다. 안 그래도 수업과 업무로 바쁜데, 이런 일까지 생기니까 너무 지친다."]},{"q":"다음 제시문을 읽고 최 교사에게 부족한 자질 2가지와 앞으로 교사가 된다면 해당 자질을 함양하기 위해 어떠한 노력을 기울일 것인지 1가지씩 말하시오.","b":["최 교사는 요즘 한창 이슈가 되고 있는 '인공지능 활용 수업'에 대해 회의적이다. 매번 새로운 수업 이론이나 수업 방법이 등장하는데 '학생들의 배움을 위한 수업'이 아니라 '새로운 이론을 적용하기 위한 수업'을 하는 것 같다는 생각이 들기 때문이다. 오늘도 학생들이 \"다른 교과에서는 인공지능 활용 수업을 해요. 선생님도 해주세요.\"라고 했지만 최 교사는 여전히 해오던 방식대로 수업을 진행했다."]},{"q":"다음 중 자신의 교육관에 부합하는 것을 고르고, 그 이유를 자신의 교육관과 관련지어 말하시오.","b":["㉠ 미래사회에서는 로봇 교사가 인간을 대체하고 학교는 사라질 것이다.","㉡ 미래사회에서는 인간 교사에 의한 교육과 학교의 역할이 더욱 중요해질 것이다."]}],"j":{"b":["A 부장교사는 매번 부원들을 모아서 부서 회의를 진행한다. 부장 회의에서 나온 모든 내용을 부원들에게 전달하고, 학교생활에서 힘든 점은 없는지 살피느라 매주 회의가 한 시간 이상 이루어진다.","B 부장교사는 부장 회의에서 언급된 이야기 중, 꼭 전달해야 할 내용이 있을 때만 부서 회의를 진행한다. 직접 모이는 일은 한 달에 한 번 정도이고, 업무 외에 개인적인 이야기를 하는 시간은 거의 없다."],"q":["두 교사 중 자신이 선호하는 부장교사를 선택하고 경험에 근거하여 그 이유를 말하시오.","자신이 선택하지 않은 부장교사에게 필요한 인성적 자질을 제시하시오.","자신이 선택한 부장교사와 일하게 될 때 유의해야 할 점을 말하시오."]}},{"r":8,"g":[{"q":"다음 제시문을 읽고 학생과의 관계에서 각 교사들이 겪고 있는 어려움을 1가지씩 찾고, 이에 대한 해결 방안을 각각 1가지씩 제시하시오.","b":["ㄱ. 김 교사는 수업 시간 핸드폰 사용 문제로 고민이 많다. 학생들이 수업 시간에 몰래 핸드폰으로 게임을 하거나 장난을 쳐도 지도할 방법이 마땅히 없어 답답하다.","ㄴ. 이 교사는 학생들로부터 받은 피드백을 어떻게 해석해야 할지 혼란스럽다. 누구는 너무 쉽다, 누구는 너무 어렵다고 하니, 어느 장단에 맞춰야 할지 매번 고민된다.","ㄷ. 박 교사는 수업에서 자는 학생이 너무 많아 고민스럽다. 옆 반 최 교사의 수업에서는 그렇게 웃음이 넘치던 아이들이 박 교사의 수업에서는 반응이 없다."]},{"q":"교사의 전문성 신장이 필요한 이유를 2가지 말하시오. 또한, 자신에게 필요한 전문적 자질을 1가지 제시하고 이를 향상하기 위한 구체적 노력 방안을 2가지 말하시오.","b":[]},{"q":"자신의 가치관에 비추어 선호하는 입장을 고르고 이유를 제시하시오. 또한, 선택한 입장이 미래 교육에 미칠 영향을 고려하여 유의점을 이야기하시오.","b":["학생이 인공지능을 사용하여 작문 수행평가 과제를 제출했다는 것을 인지한 상황이다.","① 인공지능을 활용하여 작문을 할 때도 개인의 사고력이 필요하므로 과제로 인정해야 한다.","② 스스로 생각하여 과제를 해결하는 것이 의미가 있으므로 해당 과제를 인정할 수 없다."]}],"j":{"b":["A 교사와 B 교사는 평소에도 사이가 좋지 않다. 학년 특색 활동을 정하기 위한 동학년 회의가 있었다. 금방 끝날 것 같았던 회의에서 두 사람의 주장이 팽팽하게 맞서고 있는 상황이다.","A 교사 : 몇 년째 해오던 활동이 있으니, 수정 없이 그대로 진행하는 편이 좋을 것 같아요.","B 교사 : 작년 학생들과 올해 학생들이 다르니, 학생 성향을 고려하여 새롭게 진행합시다."],"q":["두 교사 중 본인이 선호하는 교사를 선택하고, 그 이유를 말하시오.","본인이 선택하지 않은 교사 입장에서 왜 위와 같이 이야기했을지 말하시오.","본인이 동학년 회의에 참석한 동료교사라면 이 문제를 어떻게 해결했을지 이야기하시오."]}},{"r":9,"g":[{"q":"다음 내용을 읽고 김 교사가 겪고 있는 어려움의 이유를 2가지 말하시오. 또 자신이 김 교사라면 이 상황에서 문제를 어떻게 해결할 것인지 3가지 제시하시오.","b":["김 교사는 일련의 사건들로 인해 교직 생활에 회의감을 느끼고 있다. 최근 김 교사의 학급인 A 학생과 B 학생 간의 갈등 사안을 중재했는데, 김 교사는 A 학생에게 \"네가 이런 식으로 하니까 친구들이 다 너랑 안 놀려고 하는 거야.\"라고 말했다. 이 사실을 전해 들은 A 학생의 보호자가 학교에 전화를 하여 \"담임 선생님의 말 때문에 우리 애가 상처를 받았어요.\"라고 말하며 김 교사를 아동학대로 신고하겠다고 소리를 질렀다."]},{"q":"다음 제시문을 읽고 박 교사에게 부족한 자질 2가지를 설명하고, 자신이 교사가 된다면 그러한 자질을 함양하기 위해 어떠한 노력을 할 것인지 말하시오.","b":["박 교사는 대학원 박사 과정 중에 있다. 특히 이번 학기는 논문을 작성해야 하기 때문에 학급 생활지도를 소홀히 하며 논문 주제 외의 수업 준비는 거의 하지 않고 있다. 이로 인해 박 교사의 학급은 교우관계나 기본 생활 습관에 관한 문제가 자주 발생하며, 학기 초에 비해 학업 성취도도 크게 떨어졌다."]},{"q":"다음 중 자신의 생각에 더 부합하는 것을 고르고, 그 이유를 자신의 교육관과 관련지어 말하시오.","b":["㉠ 저는 학생참여형 협동학습을 선호합니다.","㉡ 저는 교사 중심의 강의식 수업을 선호합니다."]}],"j":{"b":["A 부장교사는 학교 업무에 있어 원리 원칙을 중요시한다. 매뉴얼을 엄격하게 준수하고 조금 시간이 많이 걸리더라도 규정대로 업무를 진행한다. 반면, B 부장교사는 효율성과 자율성을 바탕으로 업무를 수행한다. 매뉴얼과 조금 다르더라도 빠르고 효율적인 방법으로 일을 하는 것을 선호한다."],"q":["두 교사 중 자신이 선호하는 부장교사를 선택하고 그 이유를 말하시오.","자신이 선택한 부장교사와 일할 때 예상되는 단점을 제시하시오.","자신이 선택하지 않은 부장교사와 일하게 될 때 유의해야 할 점을 말하시오."]}},{"r":10,"g":[{"q":"김 교사는 학생들을 대상으로 프로젝트 수업을 진행하고 있다. 다음 제시문을 읽고, 학생들이 수업에서 겪고 있는 어려움을 각각 1가지씩 찾고, 이에 대한 해결 방안을 각각 2가지씩 제시하시오.","b":["학생 A : 태블릿 PC 사용법과 자료 검색 방법을 잘 몰라서 조원들에게 도움이 되지 않는 느낌이에요.","학생 B : 다른 조 친구들이 저희 조 발표에 집중하지 않아서 발표하는 내내 기분이 좋지 않았어요.","학생 C : 수업은 즐거웠는데, 막상 공부를 하려고 하면 수업 시간에 뭘 배웠는지 떠오르지 않아요."]},{"q":"학생들에게 자아 존중감이 중요한 이유를 교육의 목적과 관련하여 설명하시오. 또한, 제시문 속 학생 A를 지도하기 위해 최 교사에게 필요한 자질을 2가지 언급하고 그중, 1가지를 골라 향후 노력 방안을 1가지 제시하시오.","b":["최 교사의 반 학생인 A는 학기 초 교우 관계 조사 시, 학급에서 친한 친구가 없다고 응답하였으며 다른 학생들에 비해 학업 성적이 좋지 않다는 것에 주눅들어 있다.","[A와 최 교사의 상담 중]","A : 공부를 잘 하고 싶은데 방법도 잘 모르겠고, 이런 고민을 나눌 수 있는 친구가 없다는 것도 속상해요. 모든 면에서 남들보다 부족하다는 생각이 드는데 저는 참 별로인 사람인 것 같아요."]},{"q":"다음 두 교사의 대화를 읽고, 자신의 가치관에 비추어 선호하는 교사의 입장을 선택하고 그 이유를 말하시오. 또한, 선택한 입장을 바탕으로 향후 학생들의 생활지도를 어떻게 할 것인지 구체적인 방안을 1가지 제시하시오.","b":["A 교사 : 학생들 모두에게 엄격하고 공정하게 규칙을 적용해야 합니다. 문제 행동에 대해 즉시 책임을 묻는다면 학생들이 경각심을 갖고 규칙을 지키고자 노력할 것입니다.","B 교사 : 학생들의 자율적 판단능력을 존중해야 합니다. 학생들에게 반성할 수 있는 기회를 줌으로써 자신을 성찰하며 스스로 성장할 수 있도록 도울 수 있습니다."]}],"j":{"b":["부장교사 A는 부원들의 의견을 전혀 묻지 않는다. 몇 년째 같은 업무를 맡고 있는 익숙한 일이라는 생각에 혼자 결정한 다음, 부서원들에게 이를 통보하는 방식으로 업무를 진행하므로 업무 속도가 빠르다. 부장교사 B는 해당 업무에 대한 경험이 전무하며 모든 안건에 대해 부서원들의 의견을 수렴하여 최종 결정을 내린다. 부서원 전체의 의견을 묻고 회의를 통해 이를 조율을 하기 때문에 시간이 오래 걸린다."],"q":["두 교사 중 자신이 선호하는 부장교사를 선택하고 그 이유를 말하시오.","자신이 선택하지 않은 부장교사가 보완해야 하는 태도는 무엇인지 말하시오.","자신이 선택한 부장교사와 일을 할 시 대처 방안을 말하시오."]}},{"r":11,"g":[{"q":"김 교사는 학생들을 대상으로 학생자치와 관련한 설문조사를 진행하는 중, 다음과 같은 문제를 발견하였다. 아래 학생들이 겪고 있는 문제의 원인을 3가지 말하고 이를 해결하기 위한 방안 각각 1가지씩 제시하시오.","b":["Q. 우리 학교 학생자치에 대한 의견을 이야기해 주세요.","학생 A : 학급 회의를 안 한지 오래된 것 같아요. 학기 초에 한 번 했던 것 같은데 그 이후로 없었던 것 같아요.","학생 B : 어차피 회의해봤자 선생님의 의견이 가장 중요한데 회의를 왜 하는지 잘 모르겠어요.","학생 C : 매번 단순 다수결로만 진행되니까 인기 있는 친구 의견으로 결과가 나오는 것 같아요."]},{"q":"다음 제시문을 읽고 교사로서 아래의 학생들을 지도해야 하는 이유를 1가지 말하시오. 또한, 올바른 디지털 기기 활용 문화를 만들기 위한 구체적 노력 방안을 2가지 말하시오.","b":["학교에 1인 1디지털 기기가 보급되고 학생과 교사 모두 수업 시간에 이를 활용하는 것에 익숙해지기 시작했다. 에듀테크를 활용한 다양한 방식의 수업이 가능해졌지만, 전자기기를 수업과 무관하게 사용하는 학생들이 점차 생겨났다. 이에 교사가 주의를 주자, 학생들은 학생 인권을 이야기하며 지도를 거부하는 상황이다."]},{"q":"다음 제시문의 두 교사의 관점 중 자신의 가치관에 비추어 선호하는 교사를 선택하고 이유를 말하시오. 또한, 이를 바탕으로 자신이 실현할 교육활동 1가지를 이야기하시오.","b":["A 교사 : 미래사회에는 교사의 개별 교과 전문성이 더욱 중요해질 것입니다. 자신의 교과 전문성을 바탕으로 학생들에게 적절한 학습을 지원하는 역할이 강조될 것입니다.","B 교사 : 미래사회에는 교사의 소통 및 협력 능력이 더욱 중요해질 것입니다. 소통을 통해 필요한 자원을 적재적소에 배분하고, 학생들의 정서를 지원하는 역할이 강조될 것입니다."]}],"j":{"b":["김 교사는 올해 교육청에서 새롭게 추진하는 사업을 맡게 되었다. 평소에도 혼자서 무리 없이 업무를 해왔던 김 교사는 다른 지역의 예시를 참고해 2학년 담임교사들의 협조를 계획에 포함하여 업무를 진행하였다. 이를 알게 된 2학년 부장 박 교사는 왜 담임교사들과 상의 없이 업무를 진행했냐며 화를 냈고, 김 교사의 업무를 도와줄 수 없다는 강경한 입장을 내세웠다."],"q":["김 교사의 관점에서 김 교사가 왜 그렇게 업무를 처리했을지 이유를 말하시오.","박 교사의 관점에서 위와 같은 입장을 내세운 이유를 말하시오.","자신이 2학년 담임교사라면 위와 같은 상황을 어떻게 중재할 것인지 답하시오."]}},{"r":12,"g":[{"q":"제시문을 읽고 각 학생들이 겪고 있는 어려움을 말하고, 교사로서 해당 어려움을 도울 수 있는 방안을 각각 1가지씩 제시하시오.","b":["학생 A : 친구들은 다 말랐는데 저만 너무 뚱뚱한 것 같아요. 건강검진을 했을 때 표준체중이라고 나왔는데 제가 표준이라니 말도 안 돼요.","학생 B : 이번에 시험을 쳤는데 지난 번보다 평균이 2점이나 떨어졌어요. 열심히 하려고 해도 공부에 집중도 잘 안 되고, 제가 실패자처럼 느껴져요.","학생 C : 친구들이 모두 저를 피하는 것 같아요. 왠지 뒤에서도 제 이야기를 하는 것 같아 학교에 나오기 싫은데 억지로 나오고 있는 거예요."]},{"q":"인공지능을 필두로 한 기술의 발전과 변화가 교육에도 많은 영향을 미치고 있다. 인공지능 융합교육을 실시할 때 교사에게 필요한 인성적·전문적 자질을 1가지씩 제시하시오. 또한, 해당 자질들을 기르기 위한 향후 구체적 노력 방안을 1가지씩 말하시오.","b":[]},{"q":"다음 두 교사의 생각을 읽고, 자신의 교육관에 비추어 더 선호하는 교사의 입장을 선택하고 그 이유를 말하시오. 또한, 앞서 선택한 입장과 본인의 교육관을 토대로 향후 지향하는 수업과 평가 방식을 설명하시오.","b":["김 교사 : 학생 자치를 적극 지원하고, 교사는 이에 최소한으로 개입해야 합니다.","이 교사 : 학생 자치는 최소화하고, 교사의 결정권을 더욱 늘려야 합니다."]}],"j":{"b":["부장교사 A는 교육 혁신에 관심이 많다. 새로운 에듀테크가 현장에 도입될 때마다 다른 교사들에게 함께 수업 적용 방안을 연구해 보자며 정보와 자료를 공유한다. 또한, 교사들의 창의성과 자율성을 존중하고 수업 방법의 다양한 시도와 실험을 격려한다.","부장교사 B는 전통적인 교육 방법을 고수한다. 새로운 방식을 시도하기보다는 이미 안정적으로 사용되고 있는 교육 방식을 선호한다. 평소 규정과 지침을 중요시하며 수업에서의 새로운 시도와 실험으로 발생할 수 있는 문제들에 대해 염려한다."],"q":["두 부장교사 중에 본인이 선호하는 부장교사를 선택하고, 그 이유를 말하시오.","자신이 선택한 부장교사와 함께 일을 한다고 했을 때 유의할 점을 말하시오.","자신이 선택하지 않은 부장교사와 함께 일을 하면서 갈등이 발생하였을 때 어떻게 대처할 것인지 말하시오."]}},{"r":13,"g":[{"q":"다음 제시문을 읽고 학생들이 겪고 있는 어려움을 1가지씩 말하고 담임교사로서 학생들을 지도할 수 있는 방안을 각각 1가지씩 말하시오.","b":["바다 : A 과목은 제가 가장 자신 있고 좋아하는 과목인데 선생님이 마음에 들지 않아요. 수업 내용도 재미없고 그 시간에 혼자서 A 과목을 공부하면 더 잘할 수 있을 것 같아요.","수연 : B 과목은 정말 어떻게 공부해야 할지 모르겠어요. 재밌을 것 같아서 선택했는데 수업이 하나도 이해가 안 되고 제 실력이 쌓이지 않으니까 재미도 없어요."]},{"q":"다음 제시문을 읽고 김 교사에게 부족한 역량을 2가지 이야기하시오. 또한 부족한 역량을 향상하기 위해 김 교사에게 필요한 노력 방안 2가지를 제시하시오.","b":["김 교사는 AI 교과서가 도입된다는 소식에 불만이 많다. 직전에 도입된 디지털 교과서도 아직 완벽하게 적응되지 않은 것 같은데, 이제는 AI 교과서라니 막막하기만 하다. 김 교사는 '어차피 아이들은 AI 교과서와 상관없이 배우던 대로 배우게 될 거야. 딴짓하는 애들만 늘어나고 다 쓸모 없는 짓이야.'라고 생각했다."]},{"q":"학교폭력에 대한 두 교사의 대화를 읽고, 자신과 입장이 같은 교사를 선택하고 그 이유를 말하시오. 또한, 선택한 입장이 교육현장에 끼칠 영향을 고려하여 유의점을 1가지 말하시오.","b":["A 교사 : 학교에서 사건이 발생했을 때는 절차대로 바로 진행하는 것이 좋다고 생각합니다. 자칫 엉뚱하게 교사에게 피해가 올 수 있기 때문입니다.","B 교사 : 학교는 교육공간이므로 교사의 교육적인 자세가 중요하다고 생각합니다. 절차도 중요하지만 교사가 적극적으로 중재하여 문제를 교육적으로 해결해야 합니다."]}],"j":{"b":["김 교사는 다른 교사들에 비해 상대적으로 많은 업무량 때문에 불만이 많다. 업무를 하느라 수업이나 생활지도에 지장이 생길 때마다 스트레스를 받다 보니 요즘에는 업무를 대충하고 있다. 이러한 상황을 부장교사에게 이야기하였지만, 부장교사는 \"학교 업무는 더 잘할 수 있는 사람에게 더 많이 돌아가는 거야.\"라고 말하며 오히려 김 교사가 능력이 좋은 것이라고 웃어 넘겼다."],"q":["부장교사가 위와 같이 이야기한 이유를 부장교사 입장에서 설명하시오.","제시문의 김 교사에게 필요한 인성관을 이야기하시오.","자신이 김 교사라면 내년 업무 배정과 관련하여 어떤 의견을 제시할 것인지 이야기하시오."]}},{"r":14,"g":[{"q":"제시문에 나타난 문제상황을 3가지 말하고, 담임교사로서 문제를 어떻게 해결할 것인지 문제상황에 대한 해결방안을 1가지씩 제시하시오.","b":["학급에서 기초학력부진 학생 A가 수업에 집중하지 못하고 산만한 행동을 지속적으로 보였다. 이에 B 학생은 수업 분위기를 흐린다며 A 학생을 지적하였고, 두 학생 사이에 다툼이 발생하였다. 이후 B 학생의 학부모는 학습 방해를 이유로 A 학생을 특수 학급으로 분리해 달라고 담임 교사에게 요구하였다. 반면 A 학생의 보호자는 아이를 낙인찍지 말라며 강하게 반대하였다."]},{"q":"다음 상황에서 교사에게 요구되는 역량은 무엇인지 제시하고 앞으로 이와 관련하여 수업 전문성을 키워갈 앞으로의 노력을 구체적으로 말하시오.","b":["최근 정서·행동에 어려움을 겪는 학생이 수업 도중 자주 자리를 이탈하거나 물건을 던지는 행동을 보인다. 교사는 이 학생을 비난하거나 강제로 제압하지 않고, 상황을 관찰하고 개입 시기를 조절하며 수업을 지속하려 노력하였다. 그러나 일부 학생과 학부모는 수업 진행이 원활하지 않다는 불만을 제기하고 있다."]},{"q":"다음 중 자신의 교육관에 가까운 교사를 선택하고, 그 이유를 제시하시오. 또한, 해당 입장을 반영하여 학교에서 실제로 운영할 수 있는 수업지도, 생활지도 계획을 1가지씩 제시하시오.","b":["A 교사 : 다문화 학생이라 하더라도 또래 학생들과 동일한 기준과 기대를 적용해야 한다.","B 교사 : 다문화 학생의 언어, 문화적 배경을 충분히 이해하고 적응 기간을 고려한 맞춤형 접근이 필요하다."]}],"j":{"b":["박 교사는 학년 활동에 필요한 물품을 구입하고자 행정실에 학교 예산을 신청하였다. 그러나 행정실에서는 해당 학년의 예산이 이미 소진되어, 다른 학년에 우선권이 있다고 답변하였다. 이에 박 교사는 과거 유사한 상황에서 예산 사용이 허가된 사례를 확인하고, 형평성에 대한 문제를 제기하였다. 이 과정에서 박 교사와 행정실 직원 간에 갈등이 발생하였다."],"q":["자신이 박 교사라면 해당 상황에서 어떻게 대응할 것인지 말하시오.","교육활동 중 행정실의 협조를 구하는 과정에서 교사에게 요구되는 태도는 무엇인지 말하고, 그 이유를 말하시오."]}},{"r":15,"g":[{"q":"다음 제시문을 읽고 학생들이 겪고 있는 어려움을 각각 1가지씩 제시하고, 이를 해결하기 위한 구체적인 해결 방안을 각각 1가지씩 제시하시오.","b":["학생 A : 선생님, 저는 공부에 소질이 없는데 노력해 봤자 소용이 있을까요? B만큼 잘할 게 아니면 공부는 시간 낭비인 것 같아요.","학생 B : 선생님, 대학은 왜 가는 걸까요? 공부를 잘하면 좋다고 해서 열심히 하고는 있는데 제가 무엇을 원하는지 잘 모르겠어요.","학생 C : AI가 발달하면 일자리가 다 사라진다는데 굳이 공부를 열심히 할 필요가 있을까요?"]},{"q":"다음 제시문을 읽고 학습자의 주도성을 강조하는 수업을 진행할 때 교사로서 유의점을 1가지 말하고, 이와 관련된 전문성을 신장하기 위한 향후 계획을 1가지 제시하시오.","b":["OECD 2030 학습 나침반의 '학생주도성'과 더불어 교실 수업에서 '학습자의 주도성'이 강조되고 있다. 학생이 배움의 주체자로서 주도적으로 학습하고 성찰하며 상호 협력을 통해 함께 성장해나가는 수업이 이루어져야 한다는 것이 주된 내용이다. 이렇게 주도적으로 배움을 이끌어나가는 경험을 통해 학생들은 삶에서 주어지는 문제들을 해결할 수 있는 능력을 갖게 된다."]},{"q":"다음 제시문의 교사 중 자신의 가치관에 비추어 더 선호하는 교사를 선택하고 그 이유를 말하시오. 또한, 선택한 입장을 바탕으로 본인이 교사로서 노력할 방안에 대해 이야기하시오.","b":["김 교사 : 교육의 발전은 교사 개인의 발전에서 출발한다고 생각합니다. 교사 개인의 흥미와 적성을 바탕으로 자신이 원하는 분야를 발전시키기 위해 부단히 노력해야 합니다.","이 교사 : 교육의 발전은 공동체의 발전과 맞닿아 있습니다. 학교의 문제점을 해결하여 궁극적으로 공동체의 발전을 도모할 수 있도록 교사는 학교 전반에 관심을 가져야 합니다."]}],"j":{"b":["학기말 전환기 프로그램을 두고 박 교사와 이 교사 사이에 의견 다툼이 발생했다. 박 교사는 전년도에 했던 방식을 그대로 활용하여 학생 개별 주제 탐구 수업을 진행하자고 제안했다. 반면, 이 교사는 AI를 활용한 과목융합 모둠 수업을 새롭게 시도해 보자고 제안했다."],"q":["두 교사의 의견 중 자신이 선호하는 수업을 선택하고 이유를 말하시오.","4-1에서 본인이 선택한 수업을 진행할 때의 유의점을 2가지 말하시오."]}},{"r":16,"g":[{"q":"제시문에 나타난 문제상황을 2가지 말하고 담임교사로서 문제를 어떻게 해결할 것인지 각 2가지씩 제시하시오.","b":["진로 수업 시간, A 학생은 \"저는 하고 싶은 것도 없고, 그것을 찾는 것도 싫어요.\"라며 활동에 참여하지 않았다. 이에 다른 학생들도 억지로 발표하고 싶지 않다며 수업에 소극적인 태도를 보였다. 발표가 시작되자, 명확한 진로를 설정한 학생들의 발표를 본 일부 학생들은 오히려 수업에 대한 흥미를 더 잃어갔다."]},{"q":"다음 상황에서 교사에게 요구되는 자질은 무엇인지 제시하고 앞으로 어떤 방향으로 해당 자질이나 역량을 키워갈 것인지 구체적으로 말하시오.","b":["최근 교육청에서는 인공지능 및 에듀테크를 활용한 수업을 강조하며, 교사의 디지털 활용 역량 강화를 요구하고 있다. 하지만 교사 내부에서는 \"기술이 교육을 대체하는 건 아니지 않나?\", \"너무 빠른 변화에 부담스럽다.\"는 의견도 있다."]},{"q":"다음 중 자신의 학생관에 가까운 교사를 선택하고, 그 이유를 아동 발달 이해 및 교육관과 관련지어 말하시오. 또한, 해당 학생관을 반영한 수업 및 생활지도 계획을 1가지씩 제시하시오.","b":["A 교사 : 학생은 현재의 모습 자체로 완성된 존재이며, 어른의 잣대로 아이를 판단하거나 변화시키려 하기보다 지금을 존중해야 한다.","B 교사 : 학생은 성장 가능성을 지닌 존재이며, 교사는 적절한 개입과 자극을 통해 아이가 더 나은 방향으로 발달할 수 있도록 도와야 한다."]}],"j":{"b":["김 교사는 교실에서 학생 주도 프로젝트 활동을 기획하여, 팀별로 문제를 해결하거나 탐구하는 수업을 운영하였다. 그러나 일부 학부모는 \"요즘 수업은 교사가 안 가르치고 학생들끼리 알아서 하라는 식이다.\", \"에듀테크 기기를 활용한다고 하는데 정작 아이는 뭘 배웠는지 모르겠다.\"고 불만을 제기했다."],"q":["자신이 김 교사라면, 위와 같은 학부모의 반응에 어떻게 대응할 것인지 말하시오.","에듀테크나 AI 기반 수업을 진행할 때 교사가 유의해야 할 점을 말하고 그 이유를 제시하시오."]}},{"r":17,"g":[{"q":"다음 제시문을 읽고 학생들이 겪고 있는 어려움을 각각 1가지씩 제시하고, 담임교사로서 각 학생들에게 도움을 줄 수 있는 방안을 1가지씩 제시하시오.","b":["학생 A : 선생님 저는 작가가 되고 싶어요. 학교 수업은 작가가 되는 것과 전혀 관련이 없는 것 같아서 학교에서 무의미하게 흘려보내는 시간이 아까워요.","학생 B : 1학년 때 친하게 지내던 친구가 두 명 있었어요. 2학년 때 저만 다른 반이 되었는데 점점 둘만 어울리는 시간이 많아져서 저만 외딴 섬에 있는 것 같은 느낌이 들어요.","학생 C : 저는 잘하는 게 없어요. 공부에는 전혀 재능이 없는데 부모님께서는 계속 대학은 나와야 한다면서 공부를 하라고 하세요. 공부 때문에 스트레스 받아서 요즘 너무 힘들어요."]},{"q":"다음 제시문을 읽고 박 교사에게 필요한 자질을 2가지 이야기하시오. 본인이 교사가 된다면 그러한 자질을 기르기 위해 어떤 노력을 할 것인지 구체적인 방안을 1가지씩 이야기하시오.","b":["박 교사는 점심시간에 반 학생들 간에 싸움이 일어났다는 사실을 알게 되었으나 이를 대수롭지 않게 여겼다. 다음날 학부모로부터 박 교사가 학생들의 싸움에 아무런 조치를 취하지 않고 연락도 되지 않았음을 질타하는 항의 전화가 왔다. 박 교사는 앞으로는 주의하겠다고 답하였지만, 아이들이 싸운 것이 자기 잘못도 아니고 여전히 자신은 잘못한 것이 없다고 생각한다."]},{"q":"다음과 같은 상황에서 자신의 가치관에 비추어 입장을 선택하고 이유를 말하시오. 선택한 입장이 학생자치에 끼칠 영향을 고려하여 유의점을 1가지 말하시오.","b":["학급회의에서 다수결에 따라서 규칙이 정해졌다.","[핸드폰을 걷지 말고 쉬는 시간에 핸드폰을 자유롭게 사용하자.]","① 학생들이 회의를 통해 만든 규칙이니 인정하고 이를 준수해야 한다.","② 학교의 역할을 생각했을 때, 해당 규칙은 교사 차원의 재검토가 필요하다."]}],"j":{"b":["김 교사는 학교에서 관심 분야와 연령대가 비슷한 친한 선생님들과 함께 전문적학습공동체를 운영하고 싶다는 생각이 들었다. 부장교사에게 이 의견을 전달하자 부장교사는 다른 선생님들께도 알렸느냐고 물었고, 김 교사는 마음이 맞는 선생님들끼리 소수로 운영하고자 한다고 답했다. 그러자 부장교사는 전체 선생님들을 대상으로 참여하고 싶은 분들이 있는지 물어보라고 조언하였다. 김 교사는 그럴 바엔 하지 않는 게 더 낫겠다는 생각이 들었다."],"q":["부장교사가 위와 같이 이야기한 이유를 부장교사 입장에서 설명하시오.","김 교사에게 필요한 태도를 이야기하시오.","자신이 김 교사라면 전문적학습공동체 구성을 어떻게 할 것인지 이야기하시오."]}},{"r":18,"g":[{"q":"다음 제시문을 읽고, 학생이 겪고 있는 어려움을 2가지 말하고, 각각의 어려움을 해결하기 위한 교사의 지도 방안을 1가지씩 제시하시오.","b":["요즘 뭐가 맞는 건지 잘 모르겠어요. 저는 실습도 해보고 빨리 기술 배워서 취업하고 싶은데, 부모님은 그냥 무조건 인문계 고등학교에 가라고만 하세요. 대화를 해보려고 해도, 제가 뭘 말하면 다 틀렸다고만 하셔서 이제는 그냥 듣는 척만 해요. 선생님이라면 어떻게 하실 건가요? 제가 여기서 뭘 더 해야 하는 걸까요?"]},{"q":"제시문의 학생들이 겪는 어려움에 따른 교사의 생활지도 방안 1가지를 제시하고, 교사로서 전문성을 신장하기 위한 노력 1가지를 제시하시오.","b":["학생 1 : 선생님은 항상 친구들끼리 잘 해결하라고만 하세요. 근데 저희끼리 해결 못할 때도 있잖아요.","학생 2 : 친구가 저한테 상처 주는 말을 했는데, 선생님은 그냥 \"다툼은 누구나 할 수 있어.\" 하고 넘기셨어요."]},{"q":"다음 두 교사의 입장 중 자신과 더 부합하는 입장을 선택하고, 그 이유를 제시하시오. 또한, 해당 입장을 반영하여 학급 운영에서 실천할 수 있는 활동 사례를 1가지 제시하시오.","b":["A 교사 : 학생들의 다양성과 개성을 있는 그대로 인정해주는 것이 중요합니다.","B 교사 : 학생에게 바람직한 모델을 보여주고, 이를 자연스럽게 따라올 수 있도록 이끌어야 합니다."]}],"j":{"b":["김 교사는 선택과목 수업을 맡고 있다. 어느 날 수업 시간에 태블릿을 활용하던 도중, 영수가 화면을 내려놓고 이어폰을 낀 채 무언가를 보고 있었다. 김 교사가 다가가 \"지금 뭐 하는 거니?\"라고 물었더니, 영수는 \"과제 다 했는데 그냥 쉬고 있었어요.\"라고 대답했다. 수업 후 김 교사는 학년 부장교사에게 조언을 구했지만, 부장은 \"요즘 애들 조용히만 있어도 다행이지, 그런 것까지 일일이 지적하면 수업하기 더 어려워져요.\"라고 말했다."],"q":["자신이 김 교사라면, 해당 상황에서 학생을 어떻게 지도할 것인지 말하시오.","자신이 학년 부장교사라면 김 교사에게 어떤 조언을 해줄 수 있을지 말하시오."]}},{"r":19,"g":[{"q":"다음 제시문에서 학생들이 겪는 문제 상황의 공통 원인을 말하고, 제시문 속 3가지 문제에 대한 김 교사의 지도 방안을 각각 1가지씩 말하시오.","b":["김 교사의 반 학생인 가영이는 아침에 늘 지각한다. 밤새 핸드폰을 하다가 새벽에 잠들어 알람이 울리는 소리를 못 들었다는 것이 가영이의 변명이었다. 김 교사가 학급 학생들을 대상으로 설문조사를 한 결과, 대부분의 학생들이 스마트폰이 없으면 불안함을 느끼고 실제 스마트폰의 진동이 울리지 않았음에도 진동이 온 것 같은 느낌을 받은 적이 있다고 답했다. 김 교사가 학생들에게 A4용지 한 장 분량의 읽기 자료를 나눠주자, 학생들은 너무 길고 어렵다며 다음에는 요약본이나 짧은 동영상으로 자료를 달라고 했다."]},{"q":"'Today a reader, tomorrow a leader'라는 격언처럼, 책은 학생들이 미래 인재로 성장하도록 이끄는 나침반이 될 수 있다. 이러한 관점에서 독서 교육에 필요한 교사의 역량 2가지와 향후 학생들을 대상으로 진행하고 싶은 독서 프로그램 2가지를 말하시오.","b":[]},{"q":"제시문의 교사 중 본인의 교육관에 근거하여 더 선호하는 교사의 입장을 선택하고 이유를 말하시오. 또한, 선택한 입장을 바탕으로 교직에 임할 때의 유의점을 2가지 제시하시오.","b":["정 교사 : 교사의 본질은 '학생들을 교육하는 사람'입니다. 교육 외의 다른 업무를 배제하여 가르치는 일에 집중할 수 있는 환경을 만들어야 합니다.","한 교사 : 교사는 학교 조직의 일원으로 행정 업무를 피할 수는 없습니다. 이를 효과적으로 수행하여 학교가 잘 운영될 수 있도록 하는 것도 교사의 몫입니다."]}],"j":{"b":["박 교사의 반 서율이는 우울증으로 인해 대인관계에 어려움이 있으며 가정 형편이 어렵다. 박 교사는 사제동행 프로그램의 일환으로 서율이와 주기적인 상담을 하였으며 서율이에게 학용품과 문제집을 사주었다. 서율이의 상황에 대해 알지 못하는 반 학생들이 박 교사가 서율이를 편애한다고 학급 여론을 조성하였다. 한 학부모는 박 교사에게 전화를 걸어, '우리 애도 마음이 여리고 학교생활에 도움이 필요하다.'라고 말하며 편애에 대한 불만을 직접적으로 토로했다."],"q":["박 교사가 학부모의 불만에 즉각적으로 대처할 수 있는 방안과 학급 분위기 개선을 위해 할 수 있는 노력을 각각 2가지씩 말하시오.","사제동행 프로그램을 실시할 때의 유의점을 2가지 말하시오."]}},{"r":20,"g":[{"q":"다음은 김 교사가 수업에 대해 학생들에게 피드백을 받은 내용이다. 이를 통해 알 수 있는 수업의 문제점을 3가지 말하고, 해당 문제를 해결하기 위한 방안을 각각 1가지씩 제시하시오.","b":["[수업에서 겪고 있는 어려움이나 불편한 점을 솔직하게 말해주세요.]","학생 A : 수업 시간에 배우는 내용들이 너무 쉬워서 지루해요. 더 어려운 문제들도 풀어보고 싶어요.","학생 B : 수업 시간에 보여주시는 영상들이 재미있는데, 수업과 어떤 관련이 있는지 잘 모르겠어요.","학생 C : 저는 수업을 열심히 듣는 편인데 주위 친구들이 수업을 잘 안 들으니까, 저까지 집중이 안 돼요."]},{"q":"다음 제시문을 읽고, 담임교사로서 조 교사에게 필요한 자질을 2가지 말하시오. 또한, 향후 본인이 교사로서 해당 자질들을 기르기 위해 어떠한 노력을 할 것인지 각각 1가지씩 제시하시오.","b":["학급 반장 선거가 있는 날이었다. 조 교사는 학생들에게 당일 아침에 공지를 하였고 입후보할 의향이 있는 학생들은 점심시간 전까지 알려달라고 말했다. 반장 선거 당일까지 아무도 선거에 출마하지 않아, 작년에 반장을 맡았던 학생들을 강제 입후보시켰다. 이튿날 조 교사는 우연히 반장 선거에 출마하고 싶었는데 너무 갑작스러워 기회를 놓쳤다는 학생들의 대화를 듣게 되었다."]},{"q":"제시문의 A, B 교사 중 자신의 교육관에 더 부합하는 교사를 선택하고 그 이유를 제시하시오. 또한, 해당 입장에서 학생들과 관계를 맺기 위한 구체적 방안을 1가지 제시하시오.","b":["A 교사 : 교사는 학생들과 소통하기 위해 학생들의 문화를 파악하고 있어야 합니다.","B 교사 : 교사는 학생들이 본받고 싶은 바람직한 모델링의 대상이 되어야 합니다."]}],"j":{"b":["동학년 담임들이 모여 현장체험학습 장소를 정하는 안건으로 회의를 진행했다. 부장교사인 최 교사는 선생님들께 의견을 내달라고 말했다. 신규교사인 김 교사는 교육적으로 의미가 있는 장소가 좋을 것 같다는 생각에 학생들이 공예 체험을 할 수 있는 장소를 제안했다. 그러자 박 교사는 \"아직 김 선생이 잘 몰라서 그래. 원래 그런 날은 아이들을 놀게 해주는 게 최고야.\"라고 말하며 김 교사의 의견에 반박했다. 김 교사는 박 교사의 발언에 불쾌함을 느꼈다."],"q":["김 교사가 박 교사의 발언에 불쾌함을 느낀 이유를 말하시오.","박 교사에게 부족한 인성적 자질을 말하시오.","부장교사의 입장에서 원만하게 회의를 이끌어나갈 수 있는 방안을 말하시오."]}},{"r":21,"g":[{"q":"다음은 김 교사의 학급 학생들이 학급 회의의 문제점에 대해 발언한 내용이다. 각 문제에 대한 해결 방안을 1가지씩 제시하고, 학급 학생들의 자치 역량을 키울 수 있는 방안을 2가지 말하시오.","b":["학생 A : 매번 같은 주제로 회의를 하니까, 학급 회의가 정말 학급에 도움이 되는지 잘 모르겠어요.","학생 B : 학급 회의를 통해 친구들과 함께 결정한 내용들이 실제로는 잘 지켜지지 않는 것 같아요.","학생 C : 학급 회의에서 제 의견을 말하고 싶은데, 몇몇 학생들이 발언 기회를 독점하고 있어요."]},{"q":"다음 제시문을 바탕으로 교사로서 학생들과 소통하는 것의 중요성을 1가지 말하고, 제시문의 학생 A에 대한 지도 방안을 3가지 말하시오.","b":["A는 수업 시간에는 주로 엎드려 있으며 점심시간에도 교실에서 늘 혼자 스마트폰 게임을 한다. 담임인 이 교사는 어느 날 A가 아무런 말도 없이 학급 단체 대화방을 나간 것을 확인하였다. 다시 A를 대화방에 초대를 하였지만, A는 곧바로 대화방을 나갔다. A는 자신은 쓸모가 없는 존재라고 상태 메시지를 변경한 채 다음날 미인정 결석을 하였다."]},{"q":"다음 두 교사의 생각을 읽고, 자신의 교육관에 비추어 더 선호하는 교사의 입장을 선택하고 그 이유를 말하시오. 또한, 해당 입장을 실현하기 위해 필요한 자질과 그러한 자질을 향상하기 위한 노력 방안을 1가지씩 말하시오.","b":["최 교사 : 교사는 학생들이 학교에서의 다양한 경험을 통해 넓은 범위에서 고른 성장을 할 수 있도록 안내해야 합니다.","윤 교사 : 교사는 학생들의 특기와 적성을 파악하여 각자의 소질과 능력 발현에 초점을 둔 교육을 실천해야 합니다."]}],"j":{"b":["교사 A와 교사 B는 학기 초 교과 협의회에서 수행평가 방식에 대해 상반된 입장을 보였다.","교사 A : 학생들이 수행하는 과정을 평가하는 것이 수행평가의 목적 아닌가요? 저는 개인별 과제를 통해 학생 개개인의 수행 과정을 좀 더 자세히 살펴볼 수 있다고 생각합니다.","교사 B : 학생들은 모둠별 과제를 통해 다른 학생들과 더욱 많은 교류를 할 수 있습니다. 함께 과제를 해 나가는 과정을 관찰함으로써 총체적 수행 능력을 평가할 수 있어요."],"q":["교사 A, B 중 자신의 평가관에 부합하는 교사를 고르고 그 이유를 말하시오.","교사 B가 말한 과제 수행 방식의 문제점과 그 해결 방안을 각각 2가지씩 말하시오.","교사 A, B의 입장을 모두 고려하여 효과적으로 수행평가를 운영할 수 있는 방안을 말하시오."]}},{"r":22,"g":[{"q":"다음 제시문은 A 학생이 쓴 일기의 일부이다. 이를 읽고 A 학생에게 예상되는 어려움을 3가지 말하고, 이에 대해 담임교사로서 A 학생을 지원할 수 있는 방안을 각각 1가지씩 제시하시오.","b":["학교에 가는 게 귀찮다. 나만 빼고 우리 반 친구들은 다 친한 것 같다. 집에 있으면 방에서 컴퓨터랑 스마트폰만 한다. 집 밖으로 나가는 것도 재미없고, 주말에도 집에 혼자 있다. 가족과 같이 밥 먹는 것도 싫다. 몸을 움직이지 않으니까 밥도 먹고 싶지 않고 괜히 여기저기 아픈 것 같다. 어제는 아버지가 정신차리라면서 화를 내셨다. 내 마음을 너무 몰라주시는 것 같아 눈물만 난다."]},{"q":"다음 제시문의 상황에서 성공적인 AI 디지털교과서 도입을 위해 교사에게 필요한 자질 1가지와 본인이 해당 자질을 향상하기 위한 노력을 1가지 말하시오.","b":["교육부는 '모두를 위한 맞춤 교육'을 실현하기 위한 '디지털 기반 교육혁신 방안'을 발표했다. 주요 내용을 살펴보면, 2025년부터 수학·영어·정보 교과에 AI 디지털교과서를 도입키로 했다. 2015 개정교육과정 시기에 만들어진 디지털교과서는 활용률이 높지 않았다. 그 이유는 '다른 자료들과 크게 다르지 않아서', '학생들의 호기심을 자극할 수 있을 만큼 효과적이지 못해서', '디지털교과서 활용 방법을 몰라서', '학생들에게 디지털기기 활용에 따른 부작용이 우려되어서' 순으로 나타났다."]},{"q":"제시문의 교사 중 본인의 교육관에 근거하여 선호하는 교사상을 선택하고 이유를 말하시오. 또한, 선택한 입장을 바탕으로 앞으로 교육현장에서 실현하고자 하는 구체적인 교육 방안을 제시하시오.","b":["㉠ 교사는 정원사이다. 학생은 나무처럼 수동적으로 자라는 존재이고, 교사는 정원사로서 학생에게 물과 영양, 햇빛을 제공하고 다듬어주며 이들을 길러낸다.","㉡ 교사는 목자이다. 학생은 양떼와 같이 능동적으로 초원을 뛰놀면서 자라는 존재이고, 교사는 목자로서 학생이 스스로 삶의 방향을 설정해나갈 수 있도록 지원한다."]}],"j":{"b":["2년차 교사인 김 교사는 최근 있었던 업무분장 때문에 고민이 많다. 근무하는 학교의 근무 연수가 많은 순서대로 원하는 업무를 고르는 방식으로 업무분장을 결정하다보니 2년차 교사인 김 교사는 제일 마지막에 업무를 고르게 되었고, 가장 피하고 싶었던 업무를 맡게 되었다."],"q":["자신이 생각하는 교사로서 가장 중요한 자질을 말하고, 언급한 자질을 바탕으로 제시문 속 상황에서 어떻게 행동할 것인지 말하시오.","위와 같이 행동했을 때 유의점을 2가지 말하시오."]}},{"r":23,"g":[{"q":"제시문에서 김 교사와 학생 A의 문제점을 각각 1가지씩 말하고, 각 문제에 대한 해결 방안을 1가지씩 말하시오.","b":["김 교사는 전반적으로 수업 분위기가 어수선한 가운데, 특히 목소리가 큰 학생 A를 지목하여 주의를 주었다. 그러자 A 학생은 \"다른 애들도 떠드는데 왜 저한테만 뭐라고 하세요? 아, 짜증나.\"라고 하였다. 다른 학생들은 모두 김 교사를 쳐다보았고, 김 교사는 어떻게 해야 할지 난감했다."]},{"q":"다음 상황에서 이 교사가 가장 먼저 조치할 사항을 2가지 말하고, 문제해결에 필요한 역량과 해당 역량을 갖추기 위해 본인이 지금까지 해온 노력을 1가지씩 말하시오.","b":["이 교사는 학생들이 하교한 오후 시간에 학교 운동장에서 축구를 하고 있던 학생들이 경기 중 욕을 하며 싸우는 소리를 듣게 되었다. 창문으로 내다보니, 학생들이 뒤엉켜 주먹질을 하고 있었다. 이 교사는 곧 퇴근이라 마음이 급했지만, 운동장의 학생들을 그대로 두면 큰일이 일어날 수도 있겠다는 생각이 들었다."]},{"q":"다음 두 교사의 생각을 읽고, 자신의 교육관에 비추어 더 선호하는 교사의 입장을 선택하고 그 이유를 말하시오. 또한 이를 바탕으로 자신이 실현하고 싶은 교사상을 제시하시오.","b":["최 교사 : 이번 체육대회는 학교 예산으로 행사 전문 업체를 불러서 진행하면 좋겠습니다.","박 교사 : 행사 전문 업체보다는 교사들이 직접 프로그램을 구성하고 기획해서 진행하면 좋겠습니다."]}],"j":{"b":["부장교사인 김 교사는 학교에서 맡은 업무가 많으며 이외에도 학교 밖에서 진행하는 교육 연구나 교원학습공동체 등 다양한 교육활동을 하고 있다. 개인 사유로 김 교사가 조퇴를 자주 하는 바람에, 같은 부서의 신규교사인 박 교사가 김 교사의 업무를 대신하는 상황이 많다. 박 교사는 수업 준비를 하고 학교 업무를 따라가기도 벅찬데 부장교사의 업무까지 도와야 하는 상황이 부담스럽게 느껴졌다."],"q":["부장교사가 제시문과 같이 행동한 이유를 말하시오.","제시문의 부장교사에게 필요한 인성 자질을 말하시오.","자신이 신규교사 박 교사라면 위 상황에서 어떻게 대처할 것인지 말하시오."]}},{"r":24,"g":[{"q":"다음 제시문을 통해 알 수 있는 김 교사의 문제점을 1가지 말하시오. 또한, 향후 이와 같은 문제의 재발 방지 방안을 2가지 제시하시오.","b":["\"어제 오후에 학교폭력 담당 선생님으로부터 우리 아이가 같은 반 학생으로부터 학교폭력으로 신고당했다는 연락을 받았어요. 이야기를 들어보니 사소한 일이던데, 이렇게 학교폭력으로 신고까지 당할 정도였으면 담임 선생님께서 학부모에게 진작 연락했어야 하는 거 아닌가요? 그리고 담임 선생님께서는 왜 학생들 간 중재를 제대로 못하고 일이 이렇게 커지도록 놔두셨나요?\""]},{"q":"다음 제시문을 읽고 박 교사의 문제점 2가지를 말하고, 박 교사에게 필요한 자질을 2가지와 그 이유를 제시하시오.","b":["박 교사는 생태전환교육에 관심이 많다. 학급에서도 학생들에게 환경을 살리는 일들을 함께 실천하도록 독려하고 있다. 여름철, 겨울철에도 냉·난방기 가동을 엄격하게 제한하며 학생들에게 부채 사용하기, 옷 여러 겹으로 껴입기 등 환경을 보호할 수 있는 방안을 실천하도록 한다. 이에 대해 학생들은 박 교사에게 불만을 갖고 있다."]},{"q":"다음 중 미래사회에서 학생에게 가장 중요하다고 생각하는 것을 1가지 고르고, 그 이유를 자신의 교육관과 연결 지어 말하시오.","b":["㉠ 인공지능 활용 능력","㉡ 문제해결 능력","㉢ 사회성 및 공감 능력"]}],"j":{"b":["교장선생님께서 주말에 있을 학생자치회와 학부모회 행사인 '나눔 한마당'에 전체 교사들이 나와서 행사 진행에 협조하라고 하셨다. A 교사는 '당연히 나와야 한다.'는 입장이고, B 교사는 '나오지 않아도 된다.'는 입장이다."],"q":["두 교사 중 자신의 생각과 부합하는 교사를 고르고 그 이유를 말하시오.","자신이 선택하지 않은 교사에게 필요한 자질과 그 자질을 함양할 수 있는 방안을 제시하시오.","자신이 선택하지 않은 교사에게 협력을 요청한다면 어떻게 말할 수 있을지 시연하시오."]}},{"r":25,"g":[{"q":"다음 제시문의 상황을 바탕으로 일부 학생들의 태도에서 드러나는 문제점을 1가지 말하고, 김 교사의 입장에서 수업 분위기를 안정적으로 형성하기 위한 방안을 2가지 제시하시오.","b":["신규 교사인 김 교사는 수업 중 일부 학생들의 산만한 태도와, 이로 인해 다른 학생들이 불편함을 호소하는 상황으로 어려움을 겪고 있다. 학생들에게 주의를 주자, 일부 학생은 \"다른 선생님은 무서운데, 선생님은 편해서 그래요.\"라며 김 교사의 말을 가볍게 넘겼다. 이후에도 김 교사는 수업 분위기 개선을 위해 노력했으나, 몇몇 학생은 여전히 수업 규칙을 잘 따르지 않고 있다."]},{"q":"현재 교육계는 학생 수 감소와 함께 4차 산업혁명 시대를 맞이하여 교육의 방향 전환이 요구되고 있다. 이와 관련하여, 4차 산업혁명 시대에 교사가 갖추어야 할 역량을 1가지 말하고, 소규모 학교의 교사로서 학생들에게 유의미한 교육을 제공하기 위한 방안을 2가지 제시하시오.","b":[]},{"q":"다음 제시문을 읽고, 두 교사 중 자신의 입장에 더 가까운 교사를 선택하고 그 이유를 말하시오. 또한, 교권 회복과 학생 인권의 균형을 고려할 때 학교 차원에서 실천할 수 있는 방안을 1가지 말하시오.","b":["A 교사 : 교사의 정당한 생활지도가 위축되고 있습니다. 교권 회복을 위해서는 학생 지도에 있어 보다 엄정하고 단호한 대응이 필요하다고 생각합니다.","B 교사 : 교사도 학생도 학교에서 존중받아야 합니다. 서로의 권리를 이해하고 존중하는 문화를 만드는 것이 근본적인 해결책이라고 생각합니다."]}],"j":{"b":["김 교사는 담임을 맡고 있는 A 학생이 여러 교과에서 최소 성취 수준에 미달한 사실을 확인하고, 교육과정에 따라 방과 후 보충 지도를 안내하였다. 그러나 A 학생의 어머니는 A가 그날 컨디션이 좋지 않아 시험을 잘 못 본 것이라며 보충 지도를 거부하였고, 차라리 학원에 보내겠다는 입장을 밝혔다. 김 교사는 예상치 못한 학부모의 반응에 난처함을 느꼈다."],"q":["김 교사의 입장에서 학부모의 반응에 대해 어떠한 방식으로 대응할 것인지 말하고, 그 이유를 설명하시오.","학습 결손 학생의 학습 지원을 위해 평소 학부모의 신뢰를 높이기 위한 방안 1가지를 말하시오."]}},{"r":26,"g":[{"q":"다음 제시문을 읽고 학생들이 겪고 있는 어려움을 2가지 말하고, 교사로서 학생들을 도울 수 있는 방안 2가지를 제시하시오.","b":["A 학생 : 학교를 굳이 다녀야 하는 이유가 뭘까요? 학교에서 배운 것들을 나중에 쓸 일도 없다는데 학교에 있는 것 자체가 시간 낭비처럼 느껴져요.","B 학생 : 친구들과 사이좋게 지낼 필요 있을까요? 어차피 혼자 사는 세상인데 괜히 다른 사람 눈치를 보고 살 바에는 혼자 지내는 편이 더 좋아요."]},{"q":"다음 제시문을 읽고 이 교사에게 가장 필요한 자질을 1가지 말하고, 해당 역량을 향상하기 위해 자신이 해 온 노력과 향후 자질 향상을 위한 계획을 각각 1가지씩 말하시오.","b":["이 교사는 퇴근시간을 훌쩍 넘겨서까지 일하는 동료교사들을 보면 전혀 이해가 되지 않는다. 어차피 교육과정에 따라 정해진 내용만 충실히 가르치면 되는데, 굳이 개인 시간을 더 써가면서 수업 연구를 하는 모습이 신기할 따름이다. 학생들도 학교에 크게 기대하는 것이 없어 보이는데 저렇게 한다고 누가 알아주겠냐는 생각이 가장 크다."]},{"q":"교육현장에서 ㉠과 ㉡에 해당하는 사례를 1가지씩 제시하고, ㉠ 또는 ㉡과 관련하여 본인이 추구하는 교육관을 말하시오.","b":["㉠ 태양을 만져보지 않아도 뜨겁다는 것을 알 수 있다.","㉡ 강을 거슬러 헤엄치는 자가 강물의 세기를 안다."]}],"j":{"b":["교직원 회의에서 한 안건에 대한 결론이 나지 않자, 부서별로 의견을 종합하여 최종 결정을 하기로 협의하였다. 부장교사는 신규교사인 박 교사에게 별도로 의견을 묻지 않고 부서 의견을 제출하였다.","박 교사가 자신은 아직 의견을 말하지 않았다고 하자, 부장교사는 \"모두에게 가장 편한 방향으로 의견을 제출하였으니, 박 교사에게도 해가 될 게 없어요.\"라고 말했다."],"q":["제시문 속 부장교사의 발언에 담긴 의도를 추론하여 말하시오.","부장교사에게 필요한 인성적 자질을 말하시오.","본인이 부장교사라면 위의 상황에서 어떻게 대처했을지 말하시오."]}},{"r":27,"g":[{"q":"다음은 김 교사가 학기 초에 학생들로부터 받은 기초상담자료의 내용이다. A~C 학생들이 겪고 있는 교우 관계 문제에 대한 공통적인 해결 방안을 1가지 언급하고 개별 학생에 대한 해결 방안을 각각 1가지씩 제시하시오.","b":["A : 제가 무슨 행동을 할 때마다 눈치를 주는 친구들이 있어요. 신경을 안 쓰려고 해도 계속 신경이 쓰여요.","B : 친한 친구들이 있는데, 저만 다른 반이 되었어요. 내성적인 편이라 친구들에게 먼저 다가가는 게 힘들어요.","C : 작년에 같은 반이었는데 다투고 난 뒤 어색해진 친구가 같은 반이 되었어요. 올해 그 친구와 불편하지 않게 지내고 싶어요."]},{"q":"다음 제시문을 읽고, 박 교사에게 부족한 자질을 2가지 말하고 향후 본인이 교사가 되었을 때 언급한 자질을 기르기 위해 어떠한 노력을 할 것인지 각각 1가지씩 제시하시오.","b":["박 교사는 에듀테크에 익숙하지 않아 교사 중심의 강의식 수업을 진행하고 있지만 말솜씨가 좋아 학생들에게 수업이 재미있다는 평가를 받는다. 그러나 매번 수업과 무관한 사담으로 정해진 분량을 끝내지 못해 시험 직전에 급하게 진도를 나간다. 하루는 학생 A가 박 교사에게 박 교사가 담당하는 과목의 공부 방법에 관해 상담을 요청했다. 박 교사는 개인 시간을 빼앗기기 싫다는 생각에 공부 방법은 담임 선생님께서 더 잘 아실 거라고 말하며 A를 돌려보냈다."]},{"q":"제시문의 A, B 두 교사 중 자신의 교육관에 맞는 교사를 고르고, 선택한 입장을 바탕으로 향후 시험 문항들의 난이도를 어떻게 할 것인지 말하시오.","b":["A 교사 : 학생들의 실력차를 변별하기 위해서는 고차원적 사고를 요하는 어려운 문제가 필요합니다.","B 교사 : 모든 시험 문제는 수업 시간에 배운 내용으로 충분히 풀 수 있는 적당한 난이도여야 합니다."]}],"j":{"b":["최 교사와 임 교사는 동학년 동교과를 가르친다. 두 교사는 학기 초 교과 협의회를 통해 수행평가의 배점과 평가기준에 관해 협의를 마쳤으며 학기 말에 수행평가 점수를 교차 확인하는 중이었다. 최 교사는 평가 전 학생들에게 평가기준을 미리 공지하였으며 이에 따라 수행평가를 채점했지만, 임 교사는 협의 내용과 다르게 수행평가를 채점하였다. 최 교사가 이에 문제를 제기하였으나 임 교사는 \"어차피 학생들은 구체적인 배점을 모르니, 이번에는 그냥 넘어갑시다.\"라고 말했다."],"q":["임 교사에게 부족한 인성적·전문적 자질을 각각 1가지씩 말하시오.","제시문의 상황에서 최 교사가 취할 수 있는 대처 방안을 2가지 말하시오.","평가에서 교사 간 절차와 방법에 관한 합의가 중요한 이유를 말하시오."]}},{"r":28,"g":[{"q":"다음 제시문을 읽고 학생이 보이는 인식에서 나타나는 교육적 문제를 인지적 측면과 사회적 측면에서 1가지씩 제시하고, 교사로서 도울 수 있는 지도 방안을 각각 1가지씩 말하시오.","b":["쉬는 시간에 한 학생이 AI 활용법 관련 동아리 홍보를 듣고 나서 혼잣말하는 것을 듣게 되었다. \"솔직히 이제 AI가 다 해주는데 굳이 힘들게 공부할 필요 있나?\" 옆에 있던 다른 학생도 이에 호응하며 말에 끼어들었다. \"맞아! 같이 모둠 활동하고 동아리 하는 것도 이제 너무 피곤해. 그냥 각자 조용히 할 거 하고 집에 가는 게 더 효과적일 것 같은데.\""]},{"q":"최근 학교 현장에서는 정서적 불안이나 위기 행동을 보이는 학생의 수가 증가하고 있다. 이러한 상황에서 교사로서 학생을 지도할 때 유의해야 할 점을 2가지 말하고, 관련된 전문성을 신장하기 위한 방안을 1가지씩 제시하시오.","b":[]},{"q":"다음 두 교사의 입장 중 자신과 더 부합하는 입장을 선택하고, 그 이유를 제시하시오. 또한, 해당 입장을 반영하여 교사로서 만들어가고 싶은 학교문화를 위한 구체적 실천 방안을 1가지 제시하시오.","b":["A 교사 : 학교는 학생들이 예측 가능한 규칙 안에서 안정감을 느끼도록 구조화된 공간이어야 합니다. 교사는 방향을 제시하고 기준을 세워주는 존재입니다.","B 교사 : 학교는 예측 불가능한 삶을 함께 배워가는 공간입니다. 교사도 때로는 경계를 허물고 학생과 함께 만들어가는 과정이 필요합니다."]}],"j":{"b":["최 교사는 회의에 참여해 수업과 업무 사례를 공유하고 의견을 나누는 것이 중요하다고 생각한다. 하지만 최 교사가 속한 부서의 부장교사는 \"회의는 어차피 형식적인데, 자료만 내가 전달하고 메신저로 이야기해서 시간 아끼는 게 낫지 않겠어?\"라며 회의를 별도로 개최하지 않고 있다. 최 교사는 그 태도가 지속될 경우 생길 수 있는 문제에 대해 우려하고 있다."],"q":["최 교사의 입장에서 예상되는 문제점을 제시하시오.","자신이 최 교사라면 어떻게 대처할 것인지 말하시오.","위와 같이 행동했을 때 유의점을 말하시오."]}},{"r":29,"g":[{"q":"다음 제시문의 상황에서 일부 학생들의 문제점을 1가지 지적하고, 교과 교사와 담임 교사로서의 해결 방안을 각각 1가지씩 제시하시오.","b":["최근 김 교사는 수행평가와 관련해 고민이 많다. 일부 학생들이 수행평가 당일 의도적으로 인정결석을 사용한 뒤, 부족한 준비를 보완해 재시험에 응시하고 더 좋은 성적을 받는다는 제보가 있었기 때문이다. 김 교사는 정해진 기한 안에 성실히 수행평가를 준비한 학생들이 오히려 불이익을 받고 있는 건 아닐까 하는 생각이 들었다."]},{"q":"제시문 속 학생들의 발언을 고려하여 생성형 인공지능(AI)을 활용한 수업 방안과 평가 계획을 1가지씩 말하시오.","b":["학생 1 : 선생님께서 수업 시간에 설명하신 내용이랑 AI가 설명한 내용이랑 다른데, 저는 AI의 설명이 더 믿음이 가요.","학생 2 : AI가 작성해준 수행평가 내용을 그대로 외워서 시험을 쳤는데, 검증에는 한계가 있으니 문제가 없을 거라는 생각이 들어요."]},{"q":"두 교사 중 자신의 생각과 비슷한 교사의 입장을 선택하고 그 이유를 제시하시오. 또한, 학생 안전과 교육적 효과를 모두 고려한 체험학습 운영 방안을 1가지 제시하시오.","b":["A 교사 : 학교 밖 체험 활동은 교사의 부담이 큽니다. 학생들의 안전을 챙기느라 오히려 수업 준비나 교육 활동에 집중하기 어렵습니다.","B 교사 : 학교 밖 체험 활동은 학생들이 새로운 경험을 통해 배움의 가치를 내면화할 수 있는 기회입니다. 다양한 배움의 기회를 제공하는 것은 교사의 책무입니다."]}],"j":{"b":["A 교사는 에듀테크를 활용한 새로운 수업 방식을 도입하여 학생들에게 재미있는 수업을 진행한다는 호평을 받고 있다. 동교과인 B 교사는 강의식 위주로 최대한 학생들에게 간결하게 내용을 전달하려 노력하는데 B 교사가 담당하는 학생들이 B 교사에게 A 교사와 같은 수업 방식을 요구하고 있다."],"q":["자신이 B 교사라면 다음 상황에서 어떻게 행동할 것인지 말하고, 그 이유를 제시하시오.","A 교사의 수업 방식에 한계가 있다면 어떻게 보완할 수 있을지 말하고, 그 이유를 제시하시오."]}},{"r":30,"g":[{"q":"다음 제시문에서 각 학생들이 겪고 있는 어려움을 1가지씩 말하고, 이를 해결할 수 있는 교수학습 방안을 2022 개정 교육과정의 특성을 반영하여 각각 1가지씩 이야기하시오.","b":["광수 : 미래에는 현재 직업의 절반이 사라진다고 하는데 저는 지금 이렇게 공부하는 것이 맞는지 잘 모르겠어요. 학교를 굳이 다녀야 할까요?","영자 : 태블릿을 사용해서 수업하는 것 좀 안 하면 안 될까요? 사용법도 잘 모르겠고 배우려니 너무 어려워서 그냥 선생님 설명만 듣는 게 더 편해요.","상철 : 저는 단순 암기가 제일 좋아요. 과제도 혼자 하는 것이 가장 편하고요. 선생님들께서 열심히 도와주시는 것은 알지만 이것저것 복잡한 것은 안했으면 좋겠어요."]},{"q":"최근 수업에서 인공지능을 통해 효과적인 학습을 도모하고자 하는 시도가 늘어나고 있다. 인공지능 활용 수업에서 교사의 역할 2가지를 제시하고, 이를 위해 교사에게 필요한 역량과 본인이 그러한 역량을 갖추기 위해 해 온 노력을 각각 1가지씩 말하시오.","b":["학생 1 : 학교에서 배우는 내용은 너무 쉬워요. 설명도 천천히 하시니까 자꾸 수업이 지루해져요.","학생 2 : 저는 학원을 안 다니는데 간략하게만 설명을 해주셔서 수업을 따라가기 어려워요."]},{"q":"다음 두 교사의 대화를 읽고, 자신의 가치관에 비추어 선호하는 교사의 입장을 선택하고 그 이유를 말하시오. 또한, 해당 입장이 학교 교육 공동체 문화에 끼칠 영향을 고려하여 유의점을 1가지 말하시오.","b":["A 교사 : 교권과 학생 인권은 균형을 이뤄야한다고 생각합니다. 따라서 어느 것에 우선순위를 두기보다 조화롭게 유지될 수 있는 방안을 마련해야 합니다.","B 교사 : 교육할 수 있는 권리를 제대로 보장받아야 자연스럽게 학생 인권도 신장된다고 생각합니다. 교권 및 교육활동 보호를 통해 교사로서의 자존감을 확보하는 것이 중요합니다."]}],"j":{"b":["김 교사는 수업시간에 참여하지 않는 학생들을 크게 신경 쓰지 않는다. 학기 초에는 여러 차례 수업 참여를 유도해 보았지만, 학생들에게 큰 변화가 생기지 않자 이내 포기하였다. 어느 날 부장교사인 이 교사가 김 교사의 수업 장면을 목격한 후, 김 교사에게 왜 자는 학생들을 깨우지 않았냐고 물었다. 김 교사는 \"수업에 참여하는 학생들만 이끌어 나가기에도 벅차네요. 수업은 제 고유 영역이니 신경 쓰지 말아주세요.\"라고 말하였다."],"q":["김 교사의 입장에서 위와 같이 행동한 이유를 말하시오.","김 교사의 행동을 교사의 역할과 관련지어 비판하시오.","당신이 부장교사라면 제시문의 상황에서 김 교사에게 어떻게 조언할 것인지 말하시오."]}},{"r":31,"g":[{"q":"다음 제시문 속 A 학생의 행동이 지속될 시 나타날 수 있는 문제점을 2가지 말하고, 해당 문제에 대한 해결 방안을 2가지 말하시오.","b":["[A 학생 관찰 및 특성 기록일지]","(3월) 매주 일주일에 3번 이상 지각하고 있다.","(3월) 점심시간에 급식을 먹지 않는 일이 자주 있다.","(3월 22일) 보호자와 전화 상담을 해보니 집에서도 주로 방에서 나오지 않는다고 한다.","(3월 26일) 동료교사들에게 A가 수업시간에 멍하니 있거나 엎드려 있다는 이야기를 들었다."]},{"q":"다음 제시문의 상황에서 학생들에게 상호존중의 문화를 교육할 때 필요한 자질 1가지와 본인이 해당 자질을 향상하기 위해 기울인 노력을 1가지 말하시오.","b":["최근 학생들은 이전 세대의 학생들과 확연히 다른 특징을 보인다. 자신의 취향과 가치를 표현하고 개성을 추구하는 것에 적극적이며 특히, SNS와 같은 온라인 공간에서 생각과 감정을 공유하는 것에 익숙하다. 하지만 이러한 모습들로 인해 개인주의적인 문화가 형성되어 자칫 상호존중의 문화가 부족할 수 있다는 염려가 생겨나고 있다."]},{"q":"제시문의 세 교사의 제안 중 본인의 교사상에 근거하여 함께하고 싶은 공동체를 선택하고 이유를 제시하시오. 또한, 자신의 교사상을 바탕으로 학생들을 교육했을 때, 기대할 수 있는 학생의 모습을 제시하시오.","b":["[전문적학습공동체 제안 목록]","김 교사 : 에듀테크를 활용한 미래 교육 대비","이 교사 : 회복적 생활교육과 함께하는 공동체 회복","최 교사 : 독서로 완성하는 인성교육"]}],"j":{"b":["이 교사는 학교에서 매사에 부정적인 태도를 보이는 것으로 유명하다. 특히, 자신이 맡은 업무를 대충하거나 모른 척하는 일이 잦아 다른 선생님들이 이 교사의 업무를 대신 처리하는 일이 많다. 이번에 동료교사로서 이 교사와 함께 진행해야 할 업무가 생겼고 이러한 상황에서 이 교사에게 적극적으로 참여를 독려할지, 업무 태도를 묵인할지 고민이 되는 상황이다."],"q":["자신이 생각하는 교사로서 가장 중요한 자질을 말하고 제시문 속 상황에서 어떻게 행동할 것인지 말하시오.","위와 같이 행동했을 때 유의점을 2가지 말하시오."]}},{"r":32,"g":[{"q":"다음 제시문을 읽고 각 교사들이 겪고 있는 문제점을 찾고, 각 문제점에 대한 해결 방안을 1가지씩 말하시오.","b":["A 교사 : 디지털 기기가 보급되면서 새로운 업무가 생겼습니다. 스마트기기 충전, 고장도 제가 챙겨야 하고 기기가 있는 교실 청소는 물론 쓰레기 분리수거까지 제가 담당하고 있습니다.","B 교사 : 수업 시간에 자는 학생을 깨웠더니 학부모님께서 입시에 필요 없는 과목인데 왜 친구들 앞에서 깨워서 모욕감을 주냐며 항의하더라고요. 어디까지 제가 눈치를 봐야 할까요?","C 교사 : 유난히 수업에 비협조적인 학생이 있어 너무 스트레스를 받아요. 아이들도 교사가 딱히 제재할 수단이 없다는 것을 알고 있어서 날로 정도가 심해지고 있습니다."]},{"q":"다음 제시문을 읽고 이 교사에게 필요한 자질을 2가지 말하시오. 또한, 본인이 교사로서 갖추고 있는 자질과 그 자질을 향후 교직에서 어떻게 활용할 수 있을지 2가지씩 제시하시오.","b":["이 교사는 평소 생활지도를 잘하기 때문에 올해 3학년 담임을 맡아줄 것을 제안받았지만 이를 거절하였다. 작년에 듣기로 2학년이 문제가 많다고 들었는데 3학년 담임을 맡으라고 하는 것은 본인에게 부당한 처사라고 생각했다. 이전 2학년 담임 선생님들이 힘들어하는 모습을 옆에서 지켜봤기에 나도 그렇게 되리란 법은 없으니 절대로 담임을 맡지 않을 생각이다."]},{"q":"다음과 같은 상황에서 자신의 가치관에 비추어 입장을 선택하고 이유를 말하시오. 선택한 입장이 학교문화에 미칠 영향을 고려하여 유의점을 1가지 말하시오.","b":["A 교사는 학교에 이번에 새로 비치된 디지털 기기를 적극적으로 활용하고 있다. 하지만 다른 선생님들을 보니 거의 활용을 못하시는 것 같다. 이와 관련해서 고민에 빠졌다.","① 다른 선생님들께 새로 비치된 디지털 기기 사용을 적극적으로 장려한다.","② 활용 여부를 자율성에 맡기고 나의 수업 준비에 조금 더 집중한다."]}],"j":{"b":["박 교사는 최근 선배교사인 최 교사와의 관계로 고민스럽다. 최 교사는 수업 중 문제 행동을 한 학생을 박 교사에게 데려와, 박 교사가 담임으로서 해당 학생을 지도해줄 것을 요청했다. 처음에는 우리 반 학생은 내가 지도해야 한다는 생각에 직접 지도를 하였지만, 같은 일이 반복되면서 박 교사는 수업 준비와 다른 업무 처리에 방해를 받고 있다. 선생님께서 직접 지도하시라고 말하고 싶지만, 평소에 잘해주시는 선배교사이기 때문에 이야기를 꺼내는 것이 조심스러운 상황이다."],"q":["당신이 최 교사라면 왜 그렇게 행동했는지, 최 교사의 입장에서 말하시오.","최 교사의 행동을 교사의 역할 측면에서 비판하시오.","수험생 본인이 박 교사라면 제시문의 상황에서 어떻게 대처할 것인지 말하시오."]}},{"r":33,"g":[{"q":"제시문의 상황에서 담임교사로서 이 사안을 어떻게 다룰 것인지 학생·학부모 상담, 생활지도 측면에서 각 1가지씩 말하시오.","b":["학급에서 B 학생이 C 학생에게 \"못생겼다.\", \"우리 반 민폐야.\" 등의 언어 폭력을 반복했다. 이 사실을 접한 학부모가 학교에 항의했으며, 가해 학생의 학부모는 \"아이들끼리 장난인데 왜 문제 삼느냐.\"고 반발하고 있다."]},{"q":"다음 상황에서 교사에게 요구되는 자질은 무엇인지 제시하고 앞으로 어떤 방향으로 수업 전문성을 키워갈 것인지 구체적으로 말하시오.","b":["최근 김 교사의 수업에서 학생들의 참여도와 집중도가 눈에 띄게 낮아졌다. 그러던 중, 김 교사는 쉬는 시간에 학생들이 나누는 대화를 우연히 듣게 되었다. 학생들은 \"교과서만 봐도 아는 내용을 반복한다.\", \"수업이 재미없고 외우기만 한다.\", \"직접 해보는 활동이 부족하다.\"고 말하며 수업 방식에 대한 불만을 나타냈다."]},{"q":"다음 중 자신의 관점에 가까운 교사를 선택하고, 그 이유를 교육관과 관련지어 제시하시오. 또한, 그 교육관을 반영하여 학교에서 실제로 운영할 수 있는 수업, 생활지도 계획을 1가지씩 제시하시오.","b":["A 교사 : 모든 아이는 변화할 수 있다는 믿음으로, 끝까지 포기하지 않고 지속적으로 지도하는 것이 교사의 역할이라고 생각합니다.","B 교사 : 변화가 어려운 학생도 있으므로, 교사에게는 학생의 현재 모습을 있는 그대로 수용하고 관계를 유지하는 태도가 필요하다고 생각합니다."]}],"j":{"b":["이 교사는 학급에서 프로젝트 수업을 운영하고 있다. 교감은 이 교사의 수업을 참관한 후 \"지난번 우리 학교 전문적학습공동체에서 협의했던 대로 교사가 지식을 명확히 전달할 필요가 있다.\"라고 조언하며 수업 개선을 요구했다. 그러나 이 교사는 학생 주도 수업의 교육적 효과를 현장에서 분명히 체감하고 있는 상황이다."],"q":["자신이 이 교사라면 해당 상황에서 어떻게 대응할 것인지 말하시오.","교사의 수업 자율성과 학교 조직 내 협업의 가치가 서로 충돌할 때 어떤 태도가 바람직하다고 생각하는지 말하고 그 이유를 제시하시오."]}},{"r":34,"g":[{"q":"다음은 김 교사의 학급 학생들과 진행한 상담 내용의 일부이다. 제시문의 발언을 토대로 A, B 학생의 동기적 특성을 설명하고 각 학생들의 특성에 부합하는 동기 유발 전략을 1가지씩 말하시오.","b":["A : 저는 새로운 것을 알아가는 것 자체가 즐거워요. 몰랐던 것을 알게 되면서 일상을 다른 시각으로 볼 수 있다는 것이 공부의 즐거움이라고 생각해요.","B : 저는 남들보다 높은 등수를 받으면 기분이 좋아요. 1등을 했을 때의 주위의 시선과 1등 자리를 지켜내고 싶은 생각들 때문에 공부를 더 열심히 하게 돼요."]},{"q":"다음 제시문을 읽고, 윤 교사가 가지고 있는 자질을 2가지 말하시오. 또한, 향후 교사로서 앞서 언급한 자질들을 기르기 위해 어떠한 노력을 할 것인지 각각 1가지씩 말하시오.","b":["1학기 기말고사가 끝이 났다. 학생들의 반응이 걱정되기는 하지만, 의미 있게 한 학기 수업을 마무리하고 싶다는 생각에 '우리말 퀴즈 대회'를 준비했다. 생각했던 것보다 많은 학생들이 즐겁게 활동에 참여해서 뿌듯한 마음이 들었다. 그런데 우리 반 A는 분명히 대부분의 문제에 답을 아는 것 같았지만 한 번 손을 들었을 때 답변 기회를 얻지 못하니 다음부터는 손을 들지 않았다. A와 개인 상담 시간 때 이 부분에 대해서 이야기를 해봐야겠다."]},{"q":"제시문의 A, B 두 교사 중 자신의 입장에 부합하는 교사를 고르고, 선택한 입장을 바탕으로 20년 뒤 어떠한 교사가 되고 싶은지 말하시오.","b":["A 교사 : 저는 교직의 장점 중 하나가 방학이라고 생각합니다. 일과 삶의 균형을 통해서 제 자신을 꾸준히 계발시킬 수 있기 때문에 교직을 선택했습니다.","B 교사 : 저는 학생들의 성장과 발달을 돕고 싶어서 교직을 택했습니다. 가르치는 일에 대한 사명감이 교직을 전문직으로 만드는 요인이라고 생각합니다."]}],"j":{"b":["정 교사는 차 교사와 같은 수업을 맡고 있다. 수행평가 방식을 논의하는 자리에서 차 교사는 \"저는 선생님이 하자는 대로 할게요.\"라고 말하였다. 정 교사는 부담스럽긴 했지만 좋은 기회라고 생각하며 자신의 생각대로 평가 계획을 작성하였다. 이후 교과 내 의사결정에서 차 교사는 매번 정 교사에게 결정을 위임했다. 연구 수업을 맡을 교사를 정하는 회의에서 차 교사는 자신의 수업은 보여줄 게 전혀 없으니 수업 장악력이 좋은 정 교사를 추천한다고 말했다. 정 교사는 결국 실리를 챙기는 것은 차 교사가 아닌가 하는 생각에 기분이 좋지 않았다."],"q":["차 교사에게 부족한 자질을 2가지 말하시오.","자신이 정 교사라면 연구 수업을 맡을 것인지 여부를 말하시오.","제3자의 입장에서 정 교사와 차 교사 사이의 관계를 조율할 수 있는 방안을 말하시오."]}},{"r":35,"g":[{"q":"다음 제시문을 읽고 각 학생들이 겪고 있는 어려움을 1가지씩 말하고, 담임교사로서 각 학생들에 대한 지도 방안을 2가지씩 말하시오.","b":["학생 A : 담임선생님께서 학생들을 차별하시는 것 같아요. 특정 친구들의 이름만 자주 불러주시고 공부 잘하는 학생들에게 조금 더 살갑게 대해주신다고 느꼈어요.","학생 B : 요즘 학교에 나오는 게 정신적으로 많이 힘들어요. 제가 최근에 지각을 많이 하고 있지만 제가 그러고 싶어서 그러는 게 아니거든요. 부모님에게는 말하지 말아주세요.","학생 C : 질문을 주저하게 될 때가 있어요. 다른 선생님이 설명하신 내용에서 잘못된 부분에 관해 질문드리고 싶었는데 예전에 한 친구가 질문했다가 혼났던 것이 떠올라 넘어갔어요."]},{"q":"교사가 모든 학생에게 관심을 가져야 하는 이유를 교사의 사명과 관련지어 2가지 말하시오. 또한, 제시문을 읽고 학생 A와 라포르를 형성하기 위한 교사로서 노력 방안을 2가지 말하시오.","b":["이번에 학급 학생들을 대상으로 상담을 실시하려는데 A에 대해 아는 것이 전혀 없다. A는 평소에 수업을 열심히 듣는 것도 아니고, 학급 일에 적극적으로 참여하는 편도 아니다. 우리 반 학생인 A가 사실상 다른 반 학생들보다도 더 낯설게 느껴진다."]},{"q":"제시문에서 본인의 교육관과 가장 가까운 교사를 선택하고 그 이유를 제시하시오. 또한, 선택한 교육관을 바탕으로 교육했을 때 학생들에게 미칠 수 있는 긍정적 영향을 2가지 제시하시오.","b":["A 교사 : 교사는 학생들에게 지식을 잘 전달하는 것이 중요해요. 학생들이 기본적인 지식을 배우고 더 나아가 전문적인 지식의 학습까지 할 수 있도록 돕는 것에 집중해야 합니다.","B 교사 : 교사는 학생들이 타인과 관계 맺는 방법을 익히도록 하는 것이 중요해요. 관계를 맺고 그 과정에서 생기는 갈등을 해결하며 서로 잘 어울릴 수 있도록 안내해야 합니다.","C 교사 : 학교는 학생들에게 자신감을 심어주는 것이 중요해요. 도전 기회의 장을 마련하여 학생들이 성공의 경험을 느끼고 자연스럽게 자아존중감이 완성될 수 있도록 해야 합니다."]}],"j":{"b":["A 교사와 B 교사는 처음 같은 학년을 맡게 되었다. 최근 학교 내에서 학교폭력 사건이 발생하여 생활지도 강화에 대한 이야기가 거론되는 과정에서 두 교사 사이에 갈등이 생겼다. A 교사는 학년 전체가 일관된 규칙으로 엄격하게 생활지도를 해야 한다고 주장하였다. B 교사는 담임교사의 입장을 반영해 개별 학급의 특성에 따라 생활지도하는 것이 좋다고 말했다. 하지만 A 교사의 주장이 워낙 강경하여 B 교사는 타협점을 찾기가 어려웠다."],"q":["제시문 속 상황에서 내가 B 교사라면 어떻게 행동할 것인지 답하시오.","위의 답변대로 행동했을 때 유의할 점을 답하시오.","내가 A, B 교사와 같은 학년에 속해있는 교사라면 동학년 회의에서 어떻게 중재할 것인지 답하시오."]}},{"r":36,"g":[{"q":"다음은 최 교사의 수업일지이다. 수업일지에서 유추할 수 있는 수업설계 시의 문제점을 2가지 말하고, 그에 대한 구체적인 해결 방안을 각각 1가지씩 제시하시오.","b":["수업 시간에 모둠 활동을 진행했다. 앉은 자리를 기준으로 모둠을 짰는데 한 모둠에 유난히 성적대가 낮은 학생들이 모여 있어 활동이 제대로 진행되지 않았다. 순회지도 시, 학생들에게 활동에 대한 조언을 해보았지만 다들 무기력한 표정이었다. 다른 모둠에서는 조장을 맡은 민서가 모둠 과제를 혼자 하고 있는 모습이 눈에 띄었다. 민서에게 그 이유를 물어보니, 잘하지 못하는 학생들에게 맡기는 것보다 자신이 혼자 하는 편이 훨씬 효율적이라고 답했다."]},{"q":"지금의 학교는 학생의 인권과 교권이 조화를 이루는 가운데 서로의 권리와 의무를 존중하는 문화를 만들기 위해 노력하고 있다. 이러한 문화를 정착시키기 위해 교사에게 필요한 역량 2가지를 말하고, 각각의 역량을 신장시킬 수 있는 방안을 1가지씩 제시하시오.","b":[]},{"q":"다음 제시문의 교사 중 자신의 가치관에 비추어 더 선호하는 교사를 선택하고 그 이유를 말하시오. 또한, 선택한 입장을 중심으로 향후 어떤 교사상을 목표로 학생들을 대할 것인지 말하시오.","b":["김 교사 : 학생들은 학교에서 계획되지 않은 여러 상황들을 경험하며 자신의 성장 방향을 결정합니다. 따라서 교사가 의도하지 않았음에도 학생들이 겪는 교육 과정을 중시해야 합니다.","이 교사 : 학교는 학생들의 전인적 성장을 위해 최선을 다하는 공간입니다. 계획되고 설계된 교육과정을 중심으로 학생들이 다양한 분야를 폭넓게 배우고 익힐 수 있도록 노력해야 합니다."]}],"j":{"b":["○○중학교는 학년말 프로그램으로 생태전환교육을 실시하고자 한다. 업무 담당자인 최 교사는 작년과 마찬가지로 생태전환 분야의 강사를 섭외하여 강의 소감문 쓰기를 제안하였다. 윤 교사는 올해는 작년과 다르게 학생 중심 활동이 이루어졌으면 좋겠다는 의견을 제시하였다. 이에 최 교사는 연말이라 업무가 쌓여있어 새로운 프로그램을 구상할 여유가 없다며 윤 교사의 의견에 난색을 표했다."],"q":["자신이 생각하는 바람직한 교사의 역할을 바탕으로, 본인이 윤 교사라면 제시문 속 상황에서 어떻게 행동할 것인지 말하시오.","위와 같이 행동했을 때 유의해야 할 점을 2가지 말하시오."]}},{"r":37,"g":[{"q":"다음 제시문을 읽고, 학생이 보이는 어려움을 정서 측면과 학습 측면에서 1가지씩 제시하고, 교사로서 실천할 수 있는 지도 방안을 1가지씩 말하시오.","b":["제가 뭘 잘하는지 모르겠어요. 친구들은 무슨 대회다, 캠프다 하면서 계속 뭔가 하는데, 저는 그냥 뒤처지는 느낌이에요. 선생님, 진짜 저한테도 잘하는 게 있을까요? 요즘은 아예 친구들이랑도 말 섞기 싫고, 수업 시간에도 자꾸 딴 생각만 하게 돼요."]},{"q":"제시문을 읽고 교사의 평가와 피드백에 학생들이 느끼는 문제점을 2가지 제시하고, 교사로서 평가 과정의 신뢰성을 높이기 위한 방안 1가지와 전문성을 신장하기 위한 노력 1가지를 제시하시오.","b":["학생 1 : 같은 발표 과제인데, 저보다 덜 준비한 애가 점수가 더 높아요. 왜 그런지도 모르겠어요.","학생 2 : 선생님은 피드백을 점수로만 주세요. 어떤 걸 잘했고 부족했는지를 모르겠어요."]},{"q":"다음 중 자신의 교육관에 가까운 교사를 선택하고, 그 이유를 제시하시오. 또한, 해당 입장을 반영하여 학교에서 실제로 운영할 수 있는 교육 활동 사례를 1가지 제시하시오.","b":["A 교사 : 모든 학생에게 동일한 기준을 적용해야 신뢰를 얻을 수 있습니다. 공정성이 가장 중요합니다.","B 교사 : 같은 상황이라도 학생마다 다르게 접근해야 할 때가 있어요. 배려와 유연함이 더 필요합니다."]}],"j":{"b":["박 교사는 프로젝트 기반 평가를 수업에 적용하고 있다. 발표 평가 후, 박 교사는 한 학생에게 \"전에도 비슷했는데 발표 흐름이 명확하지 않은 것 같다.\"고 조언했다. 그런데 이를 들은 학생은 며칠 뒤 \"제가 부족하다는 뜻으로 들려서 상처받았다.\"고 학부모에게 말했고 학부모는 상담 요청을 해왔다. 이에 대해 동료 교사는 \"요즘 애들 피드백도 굉장히 조심해서 해야 돼. 괜히 트집 잡히면 골치 아파.\"라고 말했다."],"q":["자신이 박 교사라면 해당 상황에서 학생과 학부모에게 어떻게 대응할 것인지 말하시오.","자신이 동료 교사였다면 박 교사에게 어떤 조언을 해줄 것인지 말하시오."]}},{"r":38,"g":[{"q":"다음은 제시문에 나타난 학생들의 진로 관련 어려움을 각각 언급하고 이를 토대로 학부모 상담을 진행할 때 각 학부모에게 조언할 내용을 각각 2가지씩 말하시오.","b":["A 학생 : 저는 댄서가 되고 싶어요. 유튜브에 올린 영상 반응도 좋고 얼마 전에 큰 대회에서 상도 받았어요. 그런데 부모님은 제가 공무원 같은 안정적인 직업을 갖길 바라세요.","B 학생 : 제가 뭐가 되고 싶은지 모르겠어요. 지금 굳이 그런 것을 생각할 필요가 있나 싶어요. 딱히 제가 나중에 잘 살 것 같지도 않고 친구들이랑 같이 노는 게 지금은 제일 좋아요."]},{"q":"다음 제시문을 읽고, 임 교사가 느끼는 무력감의 원인을 2가지 말하시오. 그리고 향후 본인이 교사가 되었을 때 '교사 소진'을 방지하기 위해 어떠한 노력을 할 것인지 2가지 말하시오.","b":["임 교사는 얼마 전 수업 시간에 큰 소리로 떠든 A를 따로 불러 수업을 방해하는 것은 다른 학생들의 교육권을 침해하는 행동이라고 훈계하였다. 다음날 A의 학부모로부터 \"왜 우리 애를 야단쳐서 기를 죽이세요.\"라는 메시지를 받았다. 며칠 뒤, 임 교사는 한 학교의 성적 조작 기사에 달린 교사에 대한 조롱이 가득한 댓글들을 보았다. 임 교사는 '왜 힘들게 교사가 되었을까?'하는 생각과 함께 교사로서의 무력감을 느꼈다."]},{"q":"제시문의 A, B 두 교사 중 자신의 교육관과 가까운 교사를 고르고, 선택한 입장을 바탕으로 학생들의 생활지도에 어떻게 임할 것인지 말하시오.","b":["A 교사 : 교사는 자신의 진솔한 모습을 학생들에게 보여주어야 학생들과 진정성 있는 관계를 맺을 수 있습니다.","B 교사 : 교사는 자신의 감정을 학생들에게 드러내서는 안 됩니다. 평정심을 유지하는 것이 교육의 첫단계라고 생각합니다."]}],"j":{"b":["강 교사는 올해 4지망으로 희망한 학교폭력 업무를 배정받았다. 강 교사는 끊이지 않는 학부모 민원과 학생들과의 감정 싸움에 지쳐 다시는 해당 업무를 맡고 싶지 않다는 생각을 했다. 신학년 업무 신청 기간에 부장교사인 최 교사는 강 교사를 불러, 강 교사만 한 적임자가 없으니, 내년에도 학교폭력 업무를 맡아달라고 부탁했다. 강 교사는 이를 완곡하게 거절했으나, 최 교사는 개인보다 공동체가 우선일 때도 있는 법이라며 계속하여 강 교사를 설득했다."],"q":["최 교사에게 부족한 자질을 2가지 말하시오.","자신이 강 교사라면 내년도에 학교 폭력업무를 맡을 것인지 말하시오.","제3자의 입장에서 강 교사와 최 교사의 의견 대립을 조정할 수 있는 방안을 말하시오."]}},{"r":39,"g":[{"q":"다음은 김 교사가 AI를 활용한 수업을 진행한 후, 학생들에게 받은 피드백의 내용이다. 이를 바탕으로 각 학생들이 언급한 문제점에 대한 해결 방안을 2가지씩 제시하시오.","b":["학생 A : 한참 동안 고민해야 하는 어려운 내용도 AI에게 물어보니 순식간에 답을 알려줘서 '굳이 내가 힘들게 공부할 필요가 있을까?'라는 생각이 들었어요.","학생 B : 몇몇 아이들이 AI에게 비속어를 사용하거나 수업이랑 상관없는 농담을 하는 걸 봤는데, 그럴 때마다 신경이 쓰여서 집중에 방해가 됐어요.","학생 C : 같은 AI 챗봇으로 과제를 했는데, 옆에 친구가 저보다 훨씬 더 과제를 잘했더라고요. 똑같은 챗봇일 텐데 왜 결과물에서 차이가 나는지 모르겠어요."]},{"q":"다음 제시문을 읽고, 물음에 답하시오.","b":["국어 교과를 담당하는 박 교사는 '4차 산업혁명과 미래 사회'라는 주제로 과학 교과와 융합 수업을 계획하였다. 이론을 설명할 충분한 시간이 필요하다는 과학 교과의 요청에 따라, 국어 교과는 총 4시간의 수업 시간 중 1시간을 배정받았다. 박 교사는 미래 사회에 관한 문학 작품을 분석하던 중, 종료령이 울려 급하게 수업을 마무리하였다. 한 학생이 박 교사를 찾아와 과학 개념을 작품과 연관 지어 설명해달라고 했지만, 박 교사는 해당 개념이 생소하여 학생의 질문에 미처 답을 하지 못했다."],"a":["1) 제시문 속 융합 수업의 문제점을 2가지 말하고, 이에 대한 해결 방안을 각각 1가지씩 말하시오.","2) 박 교사에게 부족한 자질 2가지와 해당 자질들을 기르기 위해 향후 본인이 기울일 노력 방안을 1가지씩 말하시오."]},{"q":"제시문의 A, B 두 교사 중 자신의 입장과 가까운 교사를 고르고 이유를 말하시오. 또한, 선택한 입장을 바탕으로 향후 학생들과 관계를 어떻게 형성해 나갈 것인지 자신의 생각을 말하시오.","b":["A 교사 : 교권을 확립하기 위해서는 이에 대한 법률상 명문화가 꼭 필요합니다.","B 교사 : 수업 전문성과 일관성 있는 학생 지도로 교권은 충분히 확립될 수 있습니다."]}],"j":{"b":["윤 교사는 자치 시간에 매주 다른 주제로 학급 프로젝트를 진행한다. 윤 교사는 학생들의 반응도 좋은 편이라고 생각하여 활동에 자부심을 느끼고 있었다. 하루는 옆 반 김 교사가 윤 교사에게 \"선생님이 초임이시라 제가 말씀드리는 건데, 요즘 아이들은 그런 활동보다 조용히 자습하는 것을 더 좋아해요.\"라고 말하였다. 윤 교사가 익명으로 학급 학생들에게 설문조사를 한 결과, 많은 학생들이 학급 프로젝트 때문에 할 일이 너무 많아서 공부할 시간이 부족하다고 답했다."],"q":["윤 교사가 진행한 학급 프로젝트의 문제점을 2가지 말하시오.","윤 교사와 김 교사에게 부족한 자질을 각각 1가지씩 말하고 그 이유를 제시하시오.","민주적인 학급 운영의 관점에서 윤 교사가 학급 프로젝트를 개선할 수 있는 방안을 2가지 말하시오."]}},{"r":40,"g":[{"q":"다음은 윤 교사의 수업에 관한 학생들의 피드백이다. 학생 A~C의 피드백에 나타난 윤 교사의 수업의 문제점을 3가지 말하고 각각의 문제점들을 해결하기 위한 방안을 제시하시오.","b":["학생 A : 과제가 너무 어려워요. 사전 작업도 해야 하고 작성해야 하는 보고서 분량도 많아서 과연 제가 끝낼 수나 있을까 하는 생각이 들어요.","학생 B : 2학기가 끝나가는데 교과서의 절반밖에 배우지 못해 불안해요. 분명히 학기 초에는 교과서 내용을 전부 다루실 거라고 말씀하셨거든요.","학생 C : 수업 자료가 좀 오래된 것 같아요. 너무 옛날 연예인이 자료에 나오고 예시에 있는 내용도 2000년대 초반 사회 이슈가 대부분이라 공감이 잘 안 돼요."]},{"q":"다음 제시문을 읽고, 박 교사에게 부족한 인성적 자질을 2가지 말하시오. 또한 자신이 박 교사라고 가정할 때, 해당 자질을 개선하기 위해 어떠한 노력을 기울일 것인지 각각 말하시오.","b":["박 교사는 특정 학생들과 친근하게 지내며 수업 중에도 해당 학생들에게 주로 발문을 한다. 하루는 박 교사가 교무실에서 친한 학생들과 이야기를 나누고 있을 때, 질문을 하기 위해 찾아온 한 학생이 박 교사를 기다리다가 종이 울려 교실로 돌아갔다. 이후 박 교사는 복도에서 우연히 박 교사가 인기 관리를 하느라 다른 학생들의 질문은 받아주지 않는다는 학생들의 이야기를 듣게 되었다."]},{"q":"제시문의 A, B 두 교사 중 자신의 교육관과 가까운 교사를 고르고, 선택한 입장을 바탕으로 '교사의 권위'에 대한 자신의 생각을 말하시오.","b":["A 교사 : 교권이 확립되기 위해서는 학생 인권을 부분적으로 제한할 수밖에 없습니다.","B 교사 : 교권과 학생 인권은 충분히 어느 한쪽의 손해 없이 충분히 양립할 수 있습니다."]}],"j":{"b":["신규교사인 김 교사는 일과 중에 업무를 끝마치고 정시에 퇴근을 하는 편이며 이후 자기계발을 위해 종종 학교 밖 에듀테크 연구회 모임에 참석한다. 20년차 중견교사인 장 교사는 주로 일과 후에 업무를 정리하고 교내 배드민턴 동호회 활동을 하기 때문에 퇴근이 늦다. 부장교사인 차 교사는 부서 회의 중, \"요즘 MZ 세대들은 개인주의 성향이 너무 강해. 내가 젊었을 때는 해가 떠 있을 때 집에 가본 적이 없어.\"라고 말하며 장 교사를 추켜세우고 상대적으로 김 교사를 폄하하였다."],"q":["차 교사의 발언에 나타난 문제점을 말하시오.","김 교사의 입장에서 차 교사의 발언에 대해 갖게 될 수 있는 생각을 말하시오.","MZ 세대의 강점을 교직 사회에서 어떻게 적용시킬 수 있을지 말하시오."]}},{"r":41,"g":[{"q":"다음 제시문을 읽고 학생이 겪고 있는 문제점을 2가지 제시하고, 교사로서 문제점을 해결하기 위한 지도 방안을 각각 1가지씩 말하시오.","b":["체육시간이 끝나고 쉬는 시간에 한 학생이 친구들의 대화를 듣고 선생님에게 조용히 말했다. \"요즘엔 SNS만 봐도 누가 잘나가는지 다 보이잖아요. 괜히 비교하게 되고 나만 뒤떨어진 느낌이 들어요.\" 이에 괜찮다고 이야기하는 교사에게 학생은 \"요즘엔 체육시간마저 재미가 없어요. 굳이 나서서 친구들이랑 친해질 필요도 없을 것 같고 수업 듣다가 집 가는 순간이 제일 편해요.\"라는 반응을 보였다."]},{"q":"다음 학생들의 반응을 읽고 교사로서 디지털 수업 중 몰입도 저하가 발생하는 원인을 2가지 분석하고, 이러한 상황에서 수업 몰입도를 높이기 위한 교사로서 노력 방안을 2가지 제시하시오.","b":["학생 1 : \"선생님 수업이 나쁜 건 아닌데, 태블릿으로 수업하면 뭔가 그냥 자료 넘겨보는 느낌이에요.\"","학생 2 : \"맞아요. 자료도 많고 퀴즈도 하긴 하는데, 뭔가 그냥 지나가는 것 같고 돌이켜봤을 때 수업 내용이 잘 기억도 안 떠오르고 집중도 안 돼요.\""]},{"q":"다음 두 교사의 입장 중 자신의 교육관과 일치하는 교사를 선택하고, 그 이유를 제시하시오. 또한, 해당 입장에서 학교가 운영될 때 유의점을 2가지 제시하시오.","b":["A 교사 : 학교는 학생 중심으로 운영되어야 합니다. 학생의 눈높이에서 운영되는 공간일 때 학교는 생동감이 있습니다.","B 교사 : 학교는 교사의 전문성이 중심이 되어야 합니다. 교사는 교육적 안목과 경험을 바탕으로 학교를 이끌어야 합니다."]}],"j":{"b":["중간고사가 끝난 주 수업 시간에 한 학생이 교사에게 조용히 와서 이야기했다. \"A 선생님 수업 진짜 별로예요. 그냥 자료만 읽고 끝이라서 다들 자거나 다른 공부해요. 우리 반 애들도 다 똑같이 생각하고 있어요.\" 그 말을 들은 담임교사는 순간 당황했다. 사실 담임교사도 이전부터 A 교사의 수업 준비 태도나 수업 방식에 아쉬움을 느끼고 있었기 때문이다."],"q":["자신이 김 교사라면 이 상황에서 학생에게 어떻게 대응할 것인지 말하시오.","동료교사로서 A 교사를 위해 도움을 줄 수 있는 방안을 제시하시오."]}},{"r":42,"g":[{"q":"다음 제시문을 읽고 학생들의 문제 행동을 1가지, 학교 측의 운영 문제를 1가지 제시하고, 각 문제점을 개선하기 위한 구체적인 학생 지도 방안 및 운영 방안을 1가지씩 제시하시오.","b":["학교에서는 다양한 진로 체험 프로그램을 운영하고 있다. 그러나 일부 학생들은 체험 활동을 '시간 때우기'로 인식하고 형식적으로 참여하는 경우가 많다. 실제로 최근 진행된 직업 체험 행사에서 다수의 학생들이 무성의하게 활동하거나 준비물을 준비하지 않아 혼란이 발생했다."]},{"q":"다음 제시문을 읽고 교사가 수업 준비에 성실해야 하는 이유를 1가지 말하고, 교직 소명의식을 유지하고 성장하기 위해 본인이 실천할 수 있는 노력을 1가지 제시하시오.","b":["김 교사는 수업 연구를 통해 좋은 수업 자료를 제작해왔지만, 최근 반복되는 업무와 낮은 보상에 회의를 느끼며 '굳이 수업 준비를 더 열심히 할 필요가 있을까?' 하는 생각을 자주 하게 되었다."]},{"q":"다음 제시문의 교사 중 자신의 생각과 비슷한 교사의 입장을 선택하고 그 이유를 제시하시오. 또한, 선택한 입장을 실천하기 위해 교사가 수업이나 생활지도에서 적용할 수 있는 구체적인 방법을 1가지 제시하시오.","b":["A 교사 : 학생들은 실패를 경험하면서 성장해야 한다. 실패를 통해 교훈을 얻도록 도와야 한다.","B 교사 : 학생들은 성공을 통해 성취감을 맛보며 성장해야 한다. 성공 경험을 자주 제공해야 한다."]}],"j":{"b":["최 교사는 공동 프로젝트 수업을 진행하는 중 협의 없이 수업 방식을 임의로 변경하였다. 그 결과 일부 학생들은 혼란을 느꼈고, 수업 진행이 매끄럽지 못했다. 이에 대해 사후 조정 회의 자리에서 최 교사는 \"나는 내 방식이 더 낫다고 생각했다.\"며 오히려 반박하는 태도를 보였다. 이후 프로젝트를 함께 맡은 교사들은 최 교사의 태도에 불편함을 느끼고 있다."],"q":["자신이 프로젝트를 함께 맡은 교사라면 위 상황에서 C 교사에게 어떻게 대응할 것인지 말하시오.","이 상황에서 대응할 때 유의해야 할 점을 2가지 제시하시오."]}},{"r":43,"g":[{"q":"제시문에 나타난 문제 상황을 2가지 말하고, 교사로서 이 문제를 해결할 수 있는 방안을 각각 2가지씩 제시하시오.","b":["학급에서 최근 스마트 기기를 활용한 수업을 시도하고 있다. 그런데 A 학생은 \"이런 수업 말고 그냥 선생님이 알려주는 강의식 수업이 더 좋아요.\"라고 말하며 집중하지 못하고, B 학생은 몰래 게임을 하다가 주의를 받았다. 수업 이후 일부 학생들은 \"기계 쓰면 편하긴 한데 잘 모르겠다.\", \"선생님은 설명을 안 해주고 기계만 쓰게 한다.\"고 말하며 수업에 대한 불만을 드러냈다."]},{"q":"다음 상황에서 김 교사에게 요구되는 역량은 무엇인지 제시하고, 그 역량을 키우기 위한 자신의 노력과 앞으로의 실천 계획을 구체적으로 말하시오.","b":["김 교사는 생태환경 분야에 관심이 있어서 개인적 차원의 연구를 진행하고 있다. 하지만 일부 동료 교사는 \"왜 자신의 개인적인 연구를 위해서 우리가 이렇게 해야하는 거냐.\"라고 반발하고, 다른 한 명은 \"이런 활동은 시간 낭비.\"라며 회의에 소극적으로 참여하고 있다."]},{"q":"자신의 교육관에 더 가까운 교사를 선택하고 그 이유를 자신의 가치관 연결지어 말하시오. 또 자신의 교육관을 반영한 수업 및 평가 운영 방식을 구체적으로 설명하시오.","b":["A 교사 : 교육은 학생 스스로 문제를 발견하고, 삶과 연결된 의미 있는 질문을 찾아가도록 돕는 과정이다. 과정 중심의 배움이 더 중요하다.","B 교사 : 교육은 핵심 개념을 정확히 전달하고, 명확한 학습 목표 달성을 도와주는 과정이다. 결과에 대한 책임도 중요하다."]}],"j":{"b":["정 교사는 학급의 문제 상황을 학생 자치 중심으로 해결해왔다. 그런데 최근 A 학생이 특정 친구들과 어울리지 못하고 따돌림을 당하고 있다는 사실을 파악한 몇몇 학생들이, 담임 교사에게 직접 도움을 요청하였다. 정 교사는 상황을 더 지켜보자며 우선 학생들에게 스스로 해결할 기회를 주고자 했다. 그러나 A 학생의 보호자는 \"담임이 너무 방관적이다.\"라며 강하게 항의하였다."],"q":["자신이 정 교사라면, 이 상황에서 어떻게 대응할 것인지 말하시오.","학급 내 민감한 관계 문제나 갈등 상황이 발생했을 때, 교사가 유의해야 할 점을 2가지 말하고 그 이유를 설명하시오."]}},{"r":44,"g":[{"q":"다음 제시문을 읽고 A 학생이 처한 어려움을 말하고 교사로서 지원할 수 있는 방안 2가지를 제시하시오. 또 A 학생과 대화할 때 유의점을 3가지 제시하시오.","b":["A 학생은 최근 결석이 잦고 수업 시간에도 집중하지 못하고 있다. 다른 학생들의 작은 동작에도 지나치게 놀라거나 방어적인 태도를 보이고, 하교 후 집에 가는 것을 두려워한다. 급식도 잘 먹지 않고, 밤에 잠을 못 잤다며 예민한 모습을 보인다. A 학생과 상담을 하던 중, 집에서 부모님의 말을 듣지 않는다는 이유로 보호자가 손으로 A 학생의 얼굴을 3회 때리고, \"한 번만 더 이러면 죽여버리겠다.\"라며 위협했다는 사실을 알게 되었다."]},{"q":"다음 제시문의 상황에서 학교폭력 예방을 위한 학급문화를 조성하고자 할 때 교사에게 필요한 자질 1가지를 말하고 해당 자질을 활용하여 평화로운 학급을 조성하기 위한 방안을 말하시오.","b":["요즘 학생들은 욕을 하지 않으면 대화가 안 되는 것 같다. 수업을 할 때도 교실 안에서 욕설과 비속어가 난무하고 서로를 비난한다. 자신에게 특별히 해를 끼치지 않아도 심한 욕설을 할 만큼 잘못된 언어 사용이 습관화되어 있다. 이런 행동으로 상처받는 학생들이 있지만 학생들이 스스로 문제를 해결하려는 의지는 없어 보인다. 교실 내 폭언으로 인한 갈등이 학교폭력으로 이어지지 않을까 걱정이 된다."]},{"q":"다음은 인공지능과 교육 불평등에 대한 입장이다. 본인의 생각에 더 가까운 교사를 고르고 이유를 말하시오. 또 교육 불평등을 해소하기 위해 공교육이 해야 할 노력을 2가지 제시하시오.","b":["김 교사 : 인공지능이 교육 불평등을 해소할 것이다.","이 교사 : 인공지능이 교육 불평등을 강화할 것이다."]}],"j":{"b":["어린이날을 맞아 운동장에서 전교생 체육대회를 하고 있었다. 그러던 중 지역 주민이 갑자기 학교를 찾아와서 행사로 인해 너무 시끄럽다며 소리를 지르면서 항의를 했다. 운동장에 있는 학생들이 이 모습을 지켜보고 있었다."],"q":["자신이 생각하는 교사로서 가장 중요한 자질을 말하고, 이를 바탕으로 제시문 속 상황에서 어떻게 행동할 것인지 말하시오.","위와 같이 행동했을 때 유의점을 2가지 말하시오."]}},{"r":45,"g":[{"q":"제시문에 나타난 문제 상황을 2가지 말하고, 박 교사의 입장에서 각 문제를 해결하기 위한 방안을 각각 1가지씩 제시하시오.","b":["박 교사는 학급에서 프로젝트형 수업이 진행 중 어려움에 빠졌다. A 학생은 \"나는 발표는 무조건 빠짐. 나는 말하는 게 제일 싫어.\"라고 말한 뒤 자리에 앉아 아무런 활동에도 참여하지 않는다. B 학생은 \"내 생각이 맞잖아. 왜 자꾸 내 말대로 안 하려고 하는 거야.\"라고 하면서 계속해서 자신의 의견만 주장한다."]},{"q":"다음 제시문을 읽고 김 교사에게 필요한 역량이나 자질을 2가지 말하시오. 또 제시문 속 A 학생의 상황을 고려할 때, 교사로서 A 학생의 자기효능감을 높이기 위해 시도할 수 있는 구체적인 방안 2가지를 말하시오.","b":["A 학생은 수업 시간마다 \"어차피 난 못 해요.\", \"이건 나랑 안 맞아요.\"라는 말을 자주 하며 시도조차 하지 않으려는 모습을 보인다. 처음에는 교사가 격려하면 간단한 활동은 따라 하던 모습도 있었지만, 시간이 지나면서 교사의 관심에도 무덤덤한 반응을 보이고 있다. 최근에는 \"선생님은 잘하는 애들만 좋아하잖아요.\"라는 말을 하기도 했다."]},{"q":"다음 두 교사 중 자신이 더 선호하는 리더십 유형에 가까운 교사를 선택하고 그 이유를 말하시오. 또 선택한 리더십 유형을 바탕으로, 갈등 상황을 조율하거나 공동과제를 효과적으로 완수하기 위한 실천 전략을 2가지 제시하시오.","b":["A 교사 : 빠른 추진과 명확한 지시를 통해 구성원들에게 역할을 신속하게 분배하고, 일정에 맞게 결과물을 체계적으로 관리한다.","B 교사 : 팀원들의 의견을 충분히 경청하고, 각자의 상황과 강점을 고려하여 역할을 유연하게 조정하며 협업을 이끈다."]}],"j":{"b":["신규교사인 이 교사는 학생들의 질문과 토론을 중심으로 한 참여형 수업을 기획하고 있다. 하지만 선배 교사인 최 교사는 \"그런 수업은 산만하기만 하고, 가르칠 건 제대로 가르쳐야지.\"라며 부정적인 반응을 보였다. 이 교사는 수업에 대한 신념은 있지만, 선배의 반응에 위축되어 어떻게 해야 할지 고민하고 있다."],"q":["학생 참여 수업이 효과적이라는 점을 최 교사에게 어떻게 설명할 것인지 2가지 제시하시오.","수업 방식에 대한 의견이 다를 때, 자신의 철학을 지키면서도 갈등을 피하기 위해 어떻게 대응할 것인지 말하시오."]}},{"r":46,"g":[{"q":"제시문에 나타난 학교 현장의 문제 상황을 1가지 말하고, 이에 대한 대응 방안을 교사·학교 차원에서 각 1가지씩 제시하시오.","b":["담임교사인 박 교사는 학급 내 친구 관계 문제로 다툼이 반복되는 두 학생을 생활지도하였다. 이후 보호자 한쪽에서 \"우리 아이만 지적했다.\"며 반복적으로 학교에 항의하였고, 박 교사는 학생 지도를 계속하면서도 민원 대응으로 상당한 심리적 부담을 느끼고 있다."]},{"q":"다음 제시문을 읽고 이 교사가 갖추어야 할 역량을 2가지 말하시오. 또 이와 관련된 자신의 경험과 그 경험을 앞으로 교직 현장에서 어떻게 적용할 것인지 제시하시오.","b":["이 교사는 최근 학급 학생 중 한 명이 학교에 오기 싫어하는 모습을 반복적으로 보이는 것을 발견하였다. 상담을 통해 해당 학생이 최근 친구 관계에서 소외감을 느끼고 있음을 알게 되었고, 이를 학급 학생들에게 이야기하며 잘 지내도록 요청했다. 하지만 학생들은 \"같은 반이라고 무조건 다 친하게 지내야 하는 건가요?\"며 교사의 지도방식에 불만을 나타내며 감정적으로 대응하였다."]},{"q":"두 교사 중 자신의 입장에 더 가까운 교사를 선택하고, 그 이유를 제시하시오. 또한 선택한 입장을 바탕으로 교사로서 수업을 설계할 때 어떻게 운영할 것인지 구체적인 방안을 2가지 제시하시오.","b":["A 교사 : 수업은 교사가 충분히 내용을 설명하고 정리해주는 것이 가장 효율적이라고 생각합니다. 개념을 정확히 이해시킨 뒤에 학생 활동을 시키는 것이 더 효과적입니다.","B 교사 : 학생들은 스스로 탐구하고 협력하며 배우는 과정에서 더 깊이 이해합니다. 교사는 질문을 던지고 지원하면서 학생 주도적 활동을 유도해야 한다고 생각합니다."]}],"j":{"b":["담임교사인 김 교사는 학교생활규정에 따라 수업 시간 중 휴대폰을 사용할 수 없도록, 매일 아침 조회 시간에 학생들의 휴대폰을 수거하고 있다. 하지만 옆 반 박 교사는 휴대폰을 따로 수거하지 않아, 김 교사의 반 학생들이 \"왜 우리 반만 규칙을 지켜요? 형평성에 맞지 않아요.\"라며 반발하고 있다."],"q":["자신이 김 교사라면 학급 학생들의 반발에 대해 어떻게 설명하고 지도할 것인지 말하시오.","생활규정 운영 방식에 대한 자신의 생각을 이유와 함께 설명하시오."]}},{"r":47,"g":[{"q":"다음 상황에서 교육격차와 정서격차 해소를 위해 담임교사로서 어떤 전략을 수립할 것인지 수업, 생활지도, 학부모 소통 측면에서 1가지씩 제시하시오.","b":["A 학교는 교육복지우선지원사업 학교로, 학생들의 가정환경과 학습 수준이 매우 다양하다. 담임을 맡게 된 최 교사는 학급 내 기초학력 미도달 학생, 다문화 학생, ADHD 의심 학생이 포함된 것을 확인하였다."]},{"q":"제시문과 같은 상황에서 김 교사에게 요구되는 자질이나 역량은 무엇인지 제시하고 그러한 역량을 기르기 위해 지금까지 해온 노력을 말하시오.","b":["김 교사는 담임을 맡은 학급 학생 중 한 명이 수업 중 반복적으로 문제행동을 보이며 수업 분위기를 흐린다. 보호자는 학교에 매번 항의하며 우리 아이를 차별하지 말라고 강하게 주장한다. 김 교사는 그 학생에 대한 애정은 있지만, 반복되는 항의와 민원으로 인해 심리적으로 지쳐 있는 상황이다."]},{"q":"다음 중 자신의 교육관에 가까운 교사를 선택하고, 그 이유를 제시하시오. 또한, 해당 입장을 반영하여 학교에서 실제로 운영할 수 있는 교육 활동 사례를 1가지 제시하시오.","b":["A 교사 : 교사는 아이들에게 '정답'을 주는 사람이 아니라, 스스로 질문하게 만드는 사람이어야 한다.","B 교사 : 기초가 부족한 아이에게는 먼저 '정확한 지식'을 제공하고 구조화된 방향 제시가 필요하다."]}],"j":{"b":["학교에서 학년별 체험학습 계획을 수립 중이다. 김 교사는 작년과 달리 지역 연계형 프로젝트 활동을 제안했다. 하지만 동학년 교사 중 일부는 \"작년에 했던 프로그램 그대로 하자.\"라고 주장하며, 김 교사의 의견에 반감을 표했다. 회의 도중 박 교사는 \"괜히 일 만들지 말자. 김 교사는 너무 튀려고 한다.\"라며 김 교사를 향해 불쾌한 어조로 말했고, 회의 분위기는 급격히 경직되었다."],"q":["자신이 김 교사라면 해당 상황에서 어떻게 대응할 것인지 말하시오.","자신이 동료 교사라면 이 상황에서 어떻게 갈등을 중재할 것인지 말하시오."]}},{"r":48,"g":[{"q":"다음 제시문에 나타난 학생들의 태도에서 드러나는 문제점 1가지를 말하고, 김 교사의 입장에서 이를 해결하기 위한 수업 중 지도 방안 2가지를 제시하시오.","b":["김 교사는 최근 학생들이 고개를 숙인 채 수업에 집중하지 않는 모습을 자주 보았다. 가까이에서 확인한 결과, 몇몇 학생이 수업 시간에 학원 숙제를 하고 있었다. 김 교사는 생활기록부와 수행평가 결과를 근거로 학생들의 수업 태도에 대해 지도하였으나, 일부 학생은 \"학교 수업보다 학원 수업이 입시에 더 도움이 된다.\"라고 말하며 지도에 반박하였다."]},{"q":"한 교원단체의 조사 결과, 교사 10명 중 9명이 학생들의 문해력이 과거보다 저하되었다고 응답하였다. 문해력 저하의 원인을 1가지 설명하고, 담임 교사의 입장에서 학생들의 문해력을 향상시킬 수 있는 방안을 2가지 제시하시오.","b":[]},{"q":"제시문을 읽고, 두 교사 중 자신의 입장에 부합하는 교사를 선택하고 그 이유를 말하시오. 또한, 선택한 입장을 효과적으로 실현하기 위한 학교 차원의 노력 방안을 1가지 말하시오.","b":["A 교사 : 학생의 자기주도성을 보장하는 차원에서 학교는 최대한 다양한 과목 선택권을 보장해야 한다고 생각합니다. 이를 통해 학생들의 학습 동기와 몰입도도 함께 높아질 수 있습니다.","B 교사 : 학교의 인적·물적 자원은 한계가 있습니다. 학교의 여건을 고려해 일정 수준의 과목 운영 기준을 마련하는 것이 현실적이고 지속 가능한 운영을 위해 필요하다고 생각합니다."]}],"j":{"b":["정 교사는 학생들에게 자유로운 교무실 출입을 허용하고 있다. 박 교사는 이러한 분위기가 교사의 업무 집중을 방해한다고 판단하여 학년 회의에서 학생들의 교무실 출입은 정해진 시간에만 이루어지는 것이 바람직하다고 말했다. 이에 정 교사는 학생들과의 관계 형성을 위해 교무실은 열린 공간이 되어야 한다고 주장하였다."],"q":["두 교사의 입장 중 본인의 생각에 더 가까운 교사를 선택하고, 그 이유를 말하시오.","학생과의 소통 기회를 유지하면서도 교무실 내 질서를 함께 고려할 수 있는 실천 방안을 1가지 말하시오."]}},{"r":49,"g":[{"q":"제시문을 읽고 학생 A의 문제점을 1가지 지적하고, A와 전체 학생들을 대상으로 한 AI 활용 지도 방안을 각각 1가지씩 제시하시오.","b":["김 교사는 학생들에게 학습 내용을 바탕으로 자신의 생각을 글로 표현하는 활동을 제시하였다. 학생들은 AI 학습 도구를 참고해 핵심 내용을 정리하고, 여기에 자기 생각을 더해 글을 작성하도록 안내받았다. 그러나 학생 A는 AI가 제공한 예시 문장을 그대로 옮겨 제출하였고, 발표 중 다른 학생이 해당 내용이 AI 예시와 거의 같다고 지적하였다. 이에 학생 A는 AI가 제시한 내용이 정답인데 굳이 바꿔 쓸 필요가 없다고 말했다."]},{"q":"다음 두 교사의 대화에서 드러난 학생들의 문제점을 2가지 지적하고, 교과 교사로서 수업 차원에서 각각의 문제를 해결하기 위한 방안을 1가지씩 제시하시오.","b":["A 교사 : 요즘은 학원을 다니지 않는 학생이 거의 없는 것 같은데, 오히려 수업 이해력은 점점 낮아지는 것 같아요. 복잡한 문제나 긴 글은 읽으려 하지 않더라고요.","B 교사 : 동감이에요. 설명이 조금만 길어져도 허공을 바라보며 집중하지 못하는 학생들이 많아졌어요. 걱정이 이만저만이 아닙니다."]},{"q":"다음 제시문을 읽고, 두 교사 중 자신의 입장에 더 가까운 교사를 선택하고 그 이유를 말하시오. 또한 선택한 입장을 바탕으로, 학생 자치 활동 중 갈등이 발생했을 때 교사로서 어떻게 대처할 것인지 구체적인 방안을 제시하시오.","b":["A 교사 : 학생 자치는 학생 스스로 계획하고 운영해야 합니다. 교사의 개입은 자치의 의미를 약화시키며 학생들은 실패하더라도 스스로 책임짐으로써 성장할 수 있습니다.","B 교사 : 학생 자치는 교육의 일부이므로 교사의 개입이 필요합니다. 갈등이나 편중된 운영이 발생할 수 있으므로, 교사는 조력자의 입장에서 관찰과 피드백을 지속해야 합니다."]}],"j":{"b":["김 교사는 첫 담임을 맡은 지 얼마 지나지 않아, 생활지도 과정에서의 언행을 이유로 한 학부모의 반복적인 민원에 시달리고 있다. 김 교사는 학부모에게 상황을 설명하려 했으나, 학부모는 이를 받아들이지 않고 교육청에까지 민원을 제기하였다. 이후 김 교사는 수업과 생활지도 전반에서 위축감을 느끼며 교직을 계속해도 될지에 대해 동료 교사들에게 고민을 털어놓았다."],"q":["김 교사와 같은 고민을 털어놓은 동료가 있다면 동료 교사로서 어떤 조언을 해줄 수 있을지 말하고 그 이유를 설명하시오.","김 교사와 같은 상황이 발생하지 않도록 담임 교사로서 실천할 수 있는 사전 예방 방안을 1가지 제시하시오."]}},{"r":50,"g":[{"q":"다음 제시문을 읽고 학생 A와 다른 조원들의 언행에 드러난 문제점을 각각 1가지씩 말하시오. 또한, 해당 문제점에 대한 지도 방안을 각각 1가지씩 제시하시오.","b":["김 교사는 조별 발표를 진행하던 중, 한 조의 발표 내용 중 일부가 사실과 다르다고 지적하며 조원 전체의 감점을 예고하였다. 이에 학생 A는 자신이 그 부분을 맡았지만, 같은 조원인 B가 AI를 통해 찾은 정보를 그대로 썼다고 해명하였다. 그러자 다른 조원들은 \"잘못된 내용을 넣은 건 A인데, 왜 우리까지 감점을 받아야 해요?\"라며 억울함을 표현했다."]},{"q":"자신의 교육관에 비추어 빈칸에 들어갈 말을 정하고, 그렇게 생각하는 이유를 말하시오. 또한, 그러한 교사가 되기 위해 필요한 역량을 1가지 제시하시오.","b":["최 교사 : 학교는 또래 친구들과의 관계를 통해 사회성과 공감 능력을 기를 수 있는 장입니다. 교사의 역할은 단순한 지식 전달자를 넘어, (　　　　)로서 아이들이 올바른 인성을 갖추도록 이끌어야 한다는 점을 잊지 말아야 합니다."]},{"q":"다음 제시문을 읽고, 두 교사 중 자신의 입장에 더 가까운 교사를 선택하고 그 이유를 말하시오. 또한, 자신이 선택한 관점을 반영하여 학급 생활지도 운영 방안을 1가지 제시하시오.","b":["A 교사 : 학생 간 갈등 상황에서는 교사가 즉시 개입해 중재하는 것이 중요하다고 생각합니다. 문제를 방치하면 감정이 깊어져 학교생활 전반에 부정적 영향을 줄 수 있습니다.","B 교사 : 학생 간 갈등은 스스로 해결하는 과정을 통해 사회성을 기르는 기회가 될 수 있다고 생각합니다. 교사는 지켜보며 필요할 때 조력자로서 개입하는 것이 바람직하다고 봅니다."]}],"j":{"b":["교내 체육한마당 후 학급 순위가 발표되었다. 정 교사의 반 학생들은 계주 경기에서 심판의 오심으로 순위가 바뀌었다고 주장하며, 해당 장면이 담긴 영상도 있다고 말했다. 일부 학생은 \"이대로 넘어가면 우리 반만 손해 보는 거잖아요.\"라고 강하게 항의하였다. 이미 시상이 끝난 상황에서 정 교사는 학생들의 불만에 어떻게 대응해야 할지 고민에 빠졌다."],"q":["정 교사의 입장에서 학생들의 반응에 어떻게 대응할 것인지 말하고, 그 이유를 설명하시오.","교내 행사에서 유사한 상황이 재발하지 않도록 하기 위해 담임 교사로서 실천할 수 있는 사전 지도 방안을 1가지 말하시오."]}}];
+
+/* =========================================================
+   평가표 — 체크리스트를 받으면 이 부분만 교체하면 됩니다.
+   type: 'score'(1~max 점) | 'check'(여러 항목 체크) | 'choice'(하나 선택) | 'text'(서술)
+   ========================================================= */
+/* =========================================================
+   스터디 체크리스트(채점틀) — 항목마다 ○△X + 피드백
+   ========================================================= */
+const MARKS = [['o','○'],['s','△'],['x','X']];
+const CK = {
+  title: '2차 면접 체크리스트(채점틀)',
+  contentItems: ['문제에 부합하는 주장을 하였는가?','주장에 대한 근거는 적절하였는가?','답변은 독창적인가?','학교 현장을 반영한 답안인가?','지역 실정에 맞는 답안인가?','문제에서 요구하는 조건에 맞는 답변이었는가?'],
+  qs: [ {id:'g1',title:'구상형 1'}, {id:'g2',title:'구상형 2'}, {id:'g3',title:'구상형 3'}, {id:'j',title:'즉답형'} ],
+  skill: [
+    { id:'time', title:'시간', items:['정해진 시간을 지키는가?','시간 배분은 적절하였는가?'] },
+    { id:'etc',  title:'기타', items:['발음과 말의 빠르기, 목소리의 크기 등은 적절한가?','답안 내용의 전달력이 적절한가?','자신감 있는 모습을 보여주었는가?','바른 자세로 시험에 임하는가?','평가자와 적절한 눈맞춤을 하였는가?','답안이 현실적 측면에서 실행 가능한가?'] }
+  ],
+  texts: [
+    { id:'good',    label:'잘한 점', head:'3) 이전 면접과 비교하여 잘한 점과 개선점', ph:'예) 지난 면접에서 받은 피드백 중 반영된 부분, 지난 면접과 달리 안정된 부분 등' },
+    { id:'improve', label:'개선점', ph:'예) 지난 피드백 중 아직 반영되지 않은 부분, 지난 면접엔 없던 말하기 습관 등' },
+    { id:'advice',  label:'조언 내용', head:'4) 추가 조언', ph:'더 해 주고 싶은 조언이 있으면 적어 주세요' }
+  ]
+};
+// 체크 항목 전체 목록: {key, group, text}
+const CK_ROWS = [].concat(
+  ...CK.qs.map(q=>CK.contentItems.map((txt,i)=>({key:`${q.id}_${i+1}`, group:q.id, gtitle:q.title, text:txt}))),
+  ...CK.skill.map(g=>g.items.map((txt,i)=>({key:`${g.id}_${i+1}`, group:g.id, gtitle:g.title, text:txt})))
+);
+// 예상 점수: 40점 만점 = 내용 32점(문항당 8점, 6항목) + 기술 8점(8항목, 항목당 1점). ○ 만점 · △ 절반 · X 0점. 체크한 항목만으로 환산
+const CK_TOTAL = 40;
+const MARK_VAL = { o:1, s:0.5, x:0 };
+const GROUP_MAX = { g1:8, g2:8, g3:8, j:8, time:2, etc:6 };
+CK_ROWS.forEach(r=>{ const n=CK_ROWS.filter(x=>x.group===r.group).length; r.w=GROUP_MAX[r.group]/n; });
+function ckScore(d){
+  let got=0, w=0; const g={};
+  CK_ROWS.forEach(r=>{ const m=d['c_'+r.key]; if(!m) return; got+=MARK_VAL[m]*r.w; w+=r.w; g[r.group]=g[r.group]||{got:0,w:0}; g[r.group].got+=MARK_VAL[m]*r.w; g[r.group].w+=r.w; });
+  if(!w) return null;
+  const r1=x=>Math.round(x*10)/10;
+  const groups={}; Object.keys(g).forEach(k=>groups[k]=r1(g[k].got/g[k].w*GROUP_MAX[k]));
+  return { total:r1(got/w*CK_TOTAL), groups, partial:w<CK_TOTAL-1e-9 };
+}
+
+/* ---------- 기본 설정 ---------- */
+const DEFAULTS = { url:'', prepMin:10, ansMin:10 };
+const SLOTS = ['g1','g2','g3','j'];
+const SLOT_LABEL = { g1:'구상형 1번', g2:'구상형 2번', g3:'구상형 3번', j:'즉답형' };
+
+/* ---------- 유틸 ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = sec => { sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); };
+const normName = s => String(s||'').trim().replace(/\s+/g,' ');
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const dstr = iso => { const d=new Date(iso); if(isNaN(d)) return ''; return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+// 브라우저 confirm 대신 쓰는 앱 안 확인창 (미리보기·임베드 환경에서 confirm이 막히는 문제 방지)
+function ask(msg,okLabel='확인',danger=false){
+  return new Promise(res=>{
+    const v=document.createElement('div'); v.className='veil'; v.style.zIndex=95;
+    v.innerHTML=`<div class="veil-card" style="text-align:center"><p style="color:var(--ink);font-size:15.5px;white-space:pre-line">${esc(msg)}</p><div class="row" style="justify-content:center"><button class="btn ghost" data-r="0">취소</button><button class="btn ${danger?'rose':'navy'}" data-r="1">${esc(okLabel)}</button></div></div>`;
+    v.addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b) return; v.remove(); res(b.dataset.r==='1'); });
+    document.body.appendChild(v); v.querySelector('[data-r="1"]').focus();
+  });
+}
+function toast(msg,ms=2600){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
+function settings(){ return Object.assign({},DEFAULTS,lsGet('iv.settings',{})); }
+function round(r){ return BANK.find(x=>x.r===r); }
+function itemOf(slot,r){ const R=round(r); if(!R) return null; return slot==='j'?R.j:R.g[+slot[1]-1]; }
+
+/* ---------- 비밀번호 (숫자 4자리, 해시만 저장) ---------- */
+function pinHash(name,pin){
+  const s='iv-pin|'+name+'|'+pin; let h1=0x811c9dc5, h2=0x01000193^0x5bd1e995;
+  for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=Math.imul(h1^c,0x01000193)>>>0; h2=Math.imul(h2^c,0x5bd1e995)>>>0; h2^=h2>>>13; }
+  return h1.toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0');
+}
+
+/* ---------- 효과음 ---------- */
+let actx=null;
+function beep(freq=880,dur=.18,times=1){
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<times;i++){ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=freq; o.type='sine';
+      const t0=actx.currentTime+i*(dur+.12); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.25,t0+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0+dur+.05); }
+  }catch(e){}
+}
+
+/* =========================================================
+   저장소 : 구글 시트(앱스 스크립트) + 이 기기(localStorage, IndexedDB)
+   ========================================================= */
+const Store = {
+  get online(){ return !!settings().url; },
+  async remote(action,payload={}){
+    const url=settings().url; if(!url) throw new Error('no-url');
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},payload))});
+    const j=await res.json(); if(!j.ok) throw new Error(j.error||'server'); return j;
+  },
+  localSessions(){ return lsGet('iv.sessions',[]); },
+  localEvals(){ return lsGet('iv.evals',[]); },
+  putLocalSession(s){ const a=this.localSessions(); const i=a.findIndex(x=>x.id===s.id); if(i>=0) a[i]=Object.assign({},a[i],s); else a.push(s); lsSet('iv.sessions',a); },
+  putLocalEval(e){ const a=this.localEvals(); if(!a.find(x=>x.id===e.id)) a.push(e); lsSet('iv.evals',a); },
+  async listSessions(opt={}){
+    let local=this.localSessions();
+    if(opt.name) local=local.filter(s=>s.name===opt.name);
+    if(!this.online) return { list: local.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)), source:'local' };
+    try{
+      const j=await this.remote('listSessions',opt);
+      const map=new Map(); local.forEach(s=>map.set(s.id,s));
+      j.sessions.forEach(s=>map.set(s.id,Object.assign({},map.get(s.id)||{},s)));
+      return { list:[...map.values()].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)), source:'remote' };
+    }catch(e){ return { list: local.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)), source:'error', error:e }; }
+  },
+  async saveSession(s){
+    this.putLocalSession(s);
+    if(!this.online) return 'local';
+    try{ await this.remote('saveSession',{session:s}); return 'remote'; }
+    catch(e){ toast('시트 저장에 실패해 이 기기에만 저장했어요.'); return 'error'; }
+  },
+  async addEval(ev){
+    this.putLocalEval(ev);
+    if(!this.online) return 'local';
+    try{ await this.remote('addEval',{ev}); return 'remote'; }
+    catch(e){ toast('시트 저장에 실패해 이 기기에만 저장했어요.'); return 'error'; }
+  },
+  async listEvals(opt={}){
+    let local=this.localEvals();
+    if(opt.sessionId) local=local.filter(e=>e.sessionId===opt.sessionId);
+    if(opt.examinee) local=local.filter(e=>e.examinee===opt.examinee);
+    if(!this.online) return local;
+    try{ const j=await this.remote('listEvals',opt); const map=new Map(); local.forEach(e=>map.set(e.id,e)); j.evals.forEach(e=>map.set(e.id,e)); return [...map.values()].sort((a,b)=>a.createdAt.localeCompare(b.createdAt)); }
+    catch(e){ return local; }
+  },
+  // status: 'ok'(비번 일치) | 'new'(처음 쓰는 이름) | 'created'(등록 완료) | 'bad'(불일치)
+  localLogin(name,h,register){
+    const users=lsGet('iv.users',{});
+    if(users[name]) return users[name]===h?'ok':'bad';
+    if(!register) return 'new';
+    users[name]=h; lsSet('iv.users',users); return 'created';
+  },
+  async login(name,h,register){
+    if(!this.online) return this.localLogin(name,h,register);
+    try{ const j=await this.remote('login',{name,h,register:!!register}); return j.status; }
+    catch(e){
+      if(/알 수 없는 요청/.test(e.message)){ toast('앱스 스크립트를 최신 Code.gs로 다시 배포해 주세요.',4500); return 'error'; }
+      toast('시트에 연결하지 못해 이 기기 기준으로 확인해요.'); return this.localLogin(name,h,register);
+    }
+  },
+  async deleteSessions(ids){
+    const set=new Set(ids);
+    lsSet('iv.sessions',this.localSessions().filter(s=>!set.has(s.id)));
+    lsSet('iv.evals',this.localEvals().filter(e=>!set.has(e.sessionId)));
+    ids.forEach(id=>{ IDB.del('audio',id); IDB.del('notes',id); });
+    if(!this.online) return 'local';
+    try{ await this.remote('deleteSessions',{ids,name:S.auth&&S.auth.name,h:S.auth&&S.auth.h}); return 'remote'; }
+    catch(e){ toast('시트에서 지우지 못했어요. 앱스 스크립트를 최신 Code.gs로 다시 배포했는지 확인해 주세요.',4500); return 'error'; }
+  },
+  async uploadAudio(sessionId,blob,fileName){
+    const data=await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+    const j=await this.remote('uploadAudio',{sessionId,mime:blob.type||'audio/webm',data,fileName});
+    return j.url;
+  }
+};
+
+const IDB = {
+  db:null,
+  open(){ if(this.db) return Promise.resolve(this.db); return new Promise((res,rej)=>{ const q=indexedDB.open('iv-db',1); q.onupgradeneeded=()=>{ const d=q.result; d.createObjectStore('audio'); d.createObjectStore('notes'); }; q.onsuccess=()=>{ this.db=q.result; res(this.db); }; q.onerror=()=>rej(q.error); }); },
+  async put(store,key,val){ try{ const d=await this.open(); return new Promise(res=>{ const t=d.transaction(store,'readwrite'); t.objectStore(store).put(val,key); t.oncomplete=()=>res(true); t.onerror=()=>res(false); }); }catch(e){ return false; } },
+  async del(store,key){ try{ const d=await this.open(); return new Promise(res=>{ const t=d.transaction(store,'readwrite'); t.objectStore(store).delete(key); t.oncomplete=()=>res(true); t.onerror=()=>res(false); }); }catch(e){ return false; } },
+  async get(store,key){ try{ const d=await this.open(); return new Promise(res=>{ const q=d.transaction(store).objectStore(store).get(key); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+};
+
+/* =========================================================
+   출제 : 이름별로 이미 본 문항을 빼고 자리(구상형 1·2·3, 즉답형)별로 섞어 뽑기
+   ========================================================= */
+function usedBySlot(sessions){
+  const used={g1:new Set(),g2:new Set(),g3:new Set(),j:new Set()};
+  sessions.forEach(s=>SLOTS.forEach(k=>{ if(s[k]) used[k].add(+s[k]); }));
+  return used;
+}
+function drawSet(sessions){
+  const used=usedBySlot(sessions), all=BANK.map(b=>b.r), pick={}, resetSlots=[];
+  const chosenRounds=new Set();
+  SLOTS.forEach(k=>{
+    let avail=all.filter(r=>!used[k].has(r));
+    if(!avail.length){ avail=all.slice(); resetSlots.push(k); }
+    for(let i=avail.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [avail[i],avail[j]]=[avail[j],avail[i]]; }
+    const r=avail.find(x=>!chosenRounds.has(x)) ?? avail[0];
+    pick[k]=r; chosenRounds.add(r);
+  });
+  return { pick, resetSlots };
+}
+
+/* =========================================================
+   필기 레이어
+   ========================================================= */
+class Ink{
+  constructor(sheet){
+    this.sheet=sheet; this.strokes=[]; this.undoStack=[];
+    this.tool='pen'; this.color='#111111'; this.width=2.2; this.onaction=null; this.sawPen=false; this.cur=null;
+    this.cv=document.createElement('canvas'); this.cv.className='ink'; sheet.appendChild(this.cv);
+    this.ctx=this.cv.getContext('2d');
+    this.ro=new ResizeObserver(()=>this.resize()); this.ro.observe(sheet);
+    const cv=this.cv;
+    cv.addEventListener('pointerdown',e=>this.down(e));
+    cv.addEventListener('pointermove',e=>this.move(e));
+    ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,e=>this.up(e)));
+    this.resize();
+  }
+  get W(){ return this.sheet.clientWidth; }
+  resize(){
+    const dpr=window.devicePixelRatio||1, w=this.sheet.clientWidth, h=this.sheet.offsetHeight;
+    this.cv.style.width=w+'px'; this.cv.style.height=h+'px';
+    this.cv.width=Math.round(w*dpr); this.cv.height=Math.round(h*dpr);
+    this.ctx.setTransform(dpr,0,0,dpr,0,0); this.redraw();
+  }
+  pt(e){ const r=this.cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width]; }
+  down(e){
+    if(e.pointerType==='pen') this.sawPen=true;
+    if(this.sawPen && e.pointerType==='touch') return;   // 펜을 쓰면 손바닥 터치는 무시
+    if(e.button>0) return;
+    e.preventDefault(); this.cv.setPointerCapture?.(e.pointerId);
+    if(this.tool==='eraser'){ this.cur={erase:true,removed:[]}; this.eraseAt(this.pt(e)); return; }
+    const k=this.cv.getBoundingClientRect().width/this.W||1; this.cur={tool:'pen',color:this.color,w:this.width/k/this.W,pts:[this.pt(e)]};
+  }
+  move(e){
+    if(!this.cur) return; e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    if(this.cur.erase){ evs.forEach(ev=>this.eraseAt(this.pt(ev))); return; }
+    evs.forEach(ev=>this.cur.pts.push(this.pt(ev)));
+    this.redraw(); this.drawStroke(this.cur);
+  }
+  up(){
+    if(!this.cur) return;
+    if(this.cur.erase){ if(this.cur.removed.length){ this.undoStack.push({type:'erase',items:this.cur.removed}); this.onaction&&this.onaction(this); } }
+    else if(this.cur.pts.length>0){ this.strokes.push(this.cur); this.undoStack.push({type:'add'}); this.onaction&&this.onaction(this); }
+    this.cur=null; this.redraw(); this.onchange&&this.onchange();
+  }
+  eraseAt([x,y]){
+    const rr=12/(this.cv.getBoundingClientRect().width||this.W);
+    for(let i=this.strokes.length-1;i>=0;i--){
+      const s=this.strokes[i];
+      if(s.pts.some(([px,py])=>Math.hypot(px-x,py-y)<rr+(s.w<1?s.w:s.w/600)/2)){
+        this.cur.removed.push({i,s}); this.strokes.splice(i,1);
+      }
+    }
+    this.redraw();
+  }
+  undo(){
+    const a=this.undoStack.pop(); if(!a) return;
+    if(a.type==='add') this.strokes.pop();
+    else if(a.type==='erase') a.items.slice().reverse().forEach(({i,s})=>this.strokes.splice(i,0,s));
+    else if(a.type==='clear') this.strokes=a.strokes;
+    this.redraw(); this.onchange&&this.onchange();
+  }
+  clear(){ if(!this.strokes.length) return; this.undoStack.push({type:'clear',strokes:this.strokes}); this.onaction&&this.onaction(this); this.strokes=[]; this.redraw(); this.onchange&&this.onchange(); }
+  drawStroke(s){
+    const c=this.ctx, W=this.W, p=s.pts.map(([x,y])=>[x*W,y*W]), lw=s.w<1?s.w*W:s.w*W/600;
+    c.save(); c.lineCap='round'; c.lineJoin='round'; c.strokeStyle=s.color; c.lineWidth=Math.max(1,lw);
+    if(s.tool==='hl'){ c.globalAlpha=.38; c.globalCompositeOperation='multiply'; c.lineCap='butt'; }
+    c.beginPath();
+    if(p.length===1){ c.arc(p[0][0],p[0][1],Math.max(1,lw)/2,0,Math.PI*2); c.fillStyle=s.color; c.fill(); c.restore(); return; }
+    c.moveTo(p[0][0],p[0][1]);
+    for(let i=1;i<p.length-1;i++){ const mx=(p[i][0]+p[i+1][0])/2, my=(p[i][1]+p[i+1][1])/2; c.quadraticCurveTo(p[i][0],p[i][1],mx,my); }
+    c.lineTo(p[p.length-1][0],p[p.length-1][1]); c.stroke(); c.restore();
+  }
+  redraw(){ const c=this.ctx; c.clearRect(0,0,this.cv.width,this.cv.height); this.strokes.forEach(s=>this.drawStroke(s)); }
+  load(strokes){ this.strokes=(strokes||[]).slice(); this.undoStack=[]; this.redraw(); }
+  destroy(){ this.ro.disconnect(); this.cv.remove(); }
+}
+
+/* =========================================================
+   제시문 렌더링
+   ========================================================= */
+function renderBody(lines){
+  return lines.map(L=>{
+    if(/^\*/.test(L)) return `<div class="fn">${esc(L)}</div>`;
+    let m=L.match(/^(㉠|㉡|㉢|①|②|③|ㄱ\.|ㄴ\.|ㄷ\.)\s*(.*)$/);
+    if(m) return `<div class="mk"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;
+    m=L.match(/^([^:：]{1,12}?)\s*:\s+(.+)$/);
+    if(m && !/^\(/.test(L)) return `<div class="sp"><span class="who2">${esc(m[1])} :</span><span>${esc(m[2])}</span></div>`;
+    if(/^[\[\(（-]/.test(L) || /^Q\./.test(L)) return `<div class="plain">${esc(L)}</div>`;
+    return `<div class="p">${esc(L)}</div>`;
+  }).join('');
+}
+function paperHTML(s){
+  const st=settings();
+  const items=['g1','g2','g3'].map((k,i)=>{
+    const it=itemOf(k,s[k]);
+    return `<div class="q"><div class="q-head"><span class="lab">구상형 ${i+1}번</span>${esc(it.q)}</div>
+      ${it.b.length?`<div class="box">${renderBody(it.b)}</div>`:''}
+      ${it.a?`<div class="after">${it.a.map(esc).join('<br>')}</div>`:''}</div>`;
+  }).join('');
+  const J=itemOf('j',s.j);
+  return `<div class="ex-head"><div class="tt"><div class="s1">공립 중등학교 교사 임용후보자 선정경쟁시험 제2차 시험</div><div class="s2">교직적성 심층면접 문제지</div></div>
+      <div class="no">관리번호 <b>&nbsp;</b></div></div>
+    ${items}
+    <div class="q"><div class="q-head"><span class="lab">즉답형 제시문</span>다음 제시문을 읽고, 면접실에 비치된 [즉답형 질문지]의 질문에 대해 순서대로 답하시오.</div>
+      <div class="box">${renderBody(J.b)}</div></div>
+    <div class="code">${s.g1}-1 · ${s.g2}-2 · ${s.g3}-3 · ${s.j}-즉</div>`;
+}
+function qsheetHTML(s){
+  const J=itemOf('j',s.j);
+  return `<div class="ex-head"><div class="tt"><div class="s1">교직적성 심층면접</div><div class="s2">즉답형 질문지</div></div></div>
+    <div class="box">${renderBody(J.b)}</div>
+    ${J.q.map((q,i)=>`<div class="qs-q"><b>4-${i+1}.</b><span>${esc(q)}</span></div>`).join('')}
+    <div class="code">${s.j}-즉</div>`;
+}
+function miniQuestions(s){
+  return SLOTS.map(k=>{
+    const it=itemOf(k,s[k]); if(!it) return '';
+    if(k==='j') return `<div class="qmini"><span class="lab">즉답형</span><span class="src">(${s.j}회)</span><div class="box" style="font-size:14px">${renderBody(it.b)}</div>${it.q.map((q,i)=>`<div style="margin-top:6px"><b>4-${i+1}.</b> ${esc(q)}</div>`).join('')}</div>`;
+    return `<div class="qmini"><span class="lab">${SLOT_LABEL[k]}</span><span class="src">(${s[k]}회)</span> ${esc(it.q)}${it.b.length?`<div class="box" style="font-size:14px">${renderBody(it.b)}</div>`:''}${it.a?`<div class="after" style="font-size:14px">${it.a.map(esc).join('<br>')}</div>`:''}</div>`;
+  }).join('');
+}
+
+/* =========================================================
+   화면 상태
+   ========================================================= */
+const S = { me:'', session:null, view:'lobby', timers:[], ink:{}, rec:null, poll:null };
+function clearTimers(){ S.timers.forEach(t=>clearInterval(t)); S.timers=[]; if(S.dict&&S.view!=='room'){ S.dict.stop(); S.dict=null; } if(S.poll){ clearInterval(S.poll); S.poll=null; } }
+function mount(html){ clearTimers(); Object.values(S.ink).forEach(k=>k.destroy()); S.ink={}; S.hist=[]; S.fits=[]; $('#app').innerHTML=html; window.scrollTo(0,0); fitBar(); }
+function fitBar(){ const b=$('.topbar'); if(b) document.documentElement.style.setProperty('--tbh',b.offsetHeight+'px'); }
+window.addEventListener('resize',fitBar);
+function connBadge(){
+  if(!Store.online) return `<span class="conn"><span class="dot off"></span>이 기기에만 저장</span>`;
+  return `<span class="conn" id="connBadge"><span class="dot on"></span>구글 시트 연결</span>`;
+}
+
+/* ---------- 시작 화면 ---------- */
+function viewLobby(){
+  const last=lsGet('iv.lastName','');
+  mount(`<div class="lobby"><div class="lobby-card">
+    <div class="lobby-kicker">MOCK INTERVIEW ROOM</div>
+    <h1>임용 2차 모의 면접실</h1>
+    <p class="sub">구상형 3문항 · 즉답형 1문항을 섞어서 뽑아 드려요.</p>
+    <div class="fields"><div class="field"><label for="nm">이름</label><input id="nm" autocomplete="off" placeholder="이름을 입력하세요" value="${esc(last)}"></div>
+      <div class="field"><label for="pw">비밀번호 (숫자 4자리)</label><input id="pw" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${S.auth&&S.auth.name===last?'확인됨':'••••'}"></div></div>
+    <div id="usage"></div>
+    <div class="lobby-actions">
+      <button class="btn navy" id="goExam"><span class="ico">✎</span><span class="t">모의 면접 시작<small>구상실 → 평가실 → 녹음 피드백</small></span></button>
+      <button class="btn lav" id="goEval"><span class="ico">☑</span><span class="t">스터디원 평가하기<small>진행 중인 면접의 문제를 보며 평가</small></span></button>
+      <button class="btn mint" id="goRec"><span class="ico">▤</span><span class="t">내 기록<small>지난 면접, 녹음, 받은 평가</small></span></button>
+    </div>
+    <div class="lobby-foot">${connBadge()}<span><button class="btn ghost sm" id="goSet">⚙ 설정</button></span></div>
+  </div></div>`);
+  const nm=$('#nm');
+  const pw=$('#pw');
+  pw.addEventListener('input',()=>{ pw.value=pw.value.replace(/\D/g,'').slice(0,4); });
+  let busy=false;
+  const need=async()=>{
+    if(busy) return null;
+    const n=normName(nm.value); if(!n){ toast('이름을 먼저 입력해 주세요.'); nm.focus(); return null; }
+    const pin=pw.value;
+    if(S.auth&&S.auth.name===n&&!pin){ S.me=n; return n; }
+    if(!/^\d{4}$/.test(pin)){ toast('비밀번호 숫자 4자리를 입력해 주세요.'); pw.focus(); return null; }
+    busy=true; const h=pinHash(n,pin);
+    try{
+      let st=await Store.login(n,h,false);
+      if(st==='new'){
+        if(!await ask(`'${n}'은(는) 처음 쓰는 이름이에요.\n입력한 비밀번호로 등록할까요? (앞으로 이 이름은 이 비밀번호로만 들어올 수 있어요)`,'등록하기')) return null;
+        st=await Store.login(n,h,true);
+      }
+      if(st==='bad'){ toast('비밀번호가 맞지 않아요.'); pw.value=''; pw.focus(); return null; }
+      if(st!=='ok'&&st!=='created') return null;
+      S.auth={name:n,h}; S.me=n; lsSet('iv.lastName',n); return n;
+    } finally { busy=false; }
+  };
+  $('#goExam').onclick=async()=>{ if(await need()) startExam(); };
+  $('#goEval').onclick=async()=>{ if(await need()) viewEvalList(); };
+  $('#goRec').onclick=async()=>{ if(await need()) viewRecords(); };
+  pw.addEventListener('keydown',e=>{ if(e.key==='Enter') $('#goExam').click(); });
+  $('#goSet').onclick=openSettings;
+  nm.addEventListener('keydown',e=>{ if(e.key==='Enter') pw.focus(); });
+  nm.addEventListener('input',()=>{ pw.placeholder=(S.auth&&S.auth.name===normName(nm.value))?'확인됨':'••••'; });
+  let tmr; const showUsage=()=>{ clearTimeout(tmr); tmr=setTimeout(async()=>{ const n=normName(nm.value); const box=$('#usage'); if(!box) return; if(!n){ box.innerHTML=''; return; }
+      const {list}=await Store.listSessions({name:n}); if(normName(nm.value)!==n||!$('#usage')) return;
+      const u=usedBySlot(list); const left=Math.min(...SLOTS.map(k=>BANK.length-u[k].size));
+      box.innerHTML=`<div class="usage"><b>${esc(n)}</b> 님 — 지금까지 <b>${list.length}</b>번 응시 · 새 문항으로 <b>${Math.max(0,left)}</b>번 더 볼 수 있어요.</div>`; },350); };
+  nm.addEventListener('input',showUsage); if(last) showUsage();
+  if(Store.online) Store.remote('ping').catch(()=>{ const b=$('#connBadge'); if(b) b.innerHTML='<span class="dot err"></span>시트 연결 안 됨'; });
+}
+
+/* ---------- 설정 ---------- */
+function openSettings(){
+  const st=settings();
+  const v=document.createElement('div'); v.className='veil';
+  v.innerHTML=`<div class="veil-card"><h2>설정</h2>
+    <div class="set-row"><label>구글 앱스 스크립트 웹 앱 URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(st.url)}">
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" id="sTest">연결 테스트</button><span id="sMsg" style="font-size:13px;color:var(--muted);align-self:center"></span></div></div>
+    <div class="set-row"><label>마이크 테스트</label><button class="btn sm" id="sMic">🎙 3초 녹음해 보기</button><div id="sMicOut" style="font-size:13px;color:var(--muted);margin-top:6px;line-height:1.55"></div></div>
+    <div class="set-row"><div class="two"><div><label>구상 시간(분)</label><input id="sPrep" type="number" min="1" max="60" value="${st.prepMin}"></div><div><label>면접 시간(분)</label><input id="sAns" type="number" min="1" max="60" value="${st.ansMin}"></div></div></div>
+    <details class="help"><summary>구글 시트 연결 방법</summary><ol>
+      <li>구글 시트를 새로 만들고 <b>확장 프로그램 → Apps Script</b>를 엽니다.</li>
+      <li>함께 받은 <b>Code.gs</b> 내용을 통째로 붙여넣고 저장합니다.</li>
+      <li>위쪽 함수 선택에서 <b>setup</b>을 골라 ▶ 실행 → 권한을 허용합니다.</li>
+      <li><b>배포 → 새 배포 → 유형: 웹 앱</b>, 실행: <b>나</b>, 액세스: <b>모든 사용자</b>로 배포합니다.</li>
+      <li>나온 웹 앱 URL(…/exec)을 위 칸에 붙여넣고, 스터디원에게도 같은 URL을 알려 주세요.</li></ol>
+      URL을 비워 두면 이 기기 안에만 저장돼요(한 기기로 돌려 쓰는 방식).<br>비밀번호를 잊었다면 시트의 <b>users</b> 탭에서 그 이름 줄을 지우고 새로 등록하면 돼요.</details>
+    <div class="row"><button class="btn ghost" id="sCancel">닫기</button><button class="btn navy" id="sSave">저장</button></div></div>`;
+  document.body.appendChild(v);
+  $('#sCancel',v).onclick=()=>v.remove();
+  $('#sMic',v).onclick=()=>micTest($('#sMic',v),$('#sMicOut',v));
+  $('#sTest',v).onclick=async()=>{ const url=$('#sUrl',v).value.trim(); const msg=$('#sMsg',v); msg.textContent='확인 중…';
+    try{ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ping'})}); const j=await r.json(); msg.textContent=j.ok?'✓ 연결됐어요':'✕ '+(j.error||'응답 오류'); }
+    catch(e){ msg.textContent='✕ 연결할 수 없어요. URL과 배포 설정(모든 사용자)을 확인해 주세요.'; } };
+  $('#sSave',v).onclick=()=>{ lsSet('iv.settings',{url:$('#sUrl',v).value.trim(),prepMin:Math.max(1,+$('#sPrep',v).value||10),ansMin:Math.max(1,+$('#sAns',v).value||10)}); v.remove(); toast('저장했어요.'); if(S.view==='lobby') viewLobby(); };
+}
+
+/* ---------- 출제 & 구상실 ---------- */
+async function startExam(){
+  const btn=$('#goExam'); if(btn){ btn.disabled=true; }
+  const {list,source}=await Store.listSessions({name:S.me});
+  if(source==='error'){ toast('시트에 연결하지 못해 이 기기의 기록만으로 출제해요.'); }
+  const {pick,resetSlots}=drawSet(list);
+  const s={ id:uid('S'), name:S.me, createdAt:new Date().toISOString(), status:'구상 중', ...pick, prepSec:0, ans:[0,0,0,0], totalSec:0, audioUrl:'', selfEval:'' };
+  S.session=s; S.notes={paper:[],memo:[]};
+  await Store.saveSession(s);
+  if(resetSlots.length) toast(`${resetSlots.map(k=>SLOT_LABEL[k]).join(', ')} 문항을 모두 봐서 처음부터 다시 섞었어요.`,4200);
+  viewPrep();
+}
+
+function inkToolbar(){
+  return `<div class="toolbar" id="tb">
+    <button class="tool on" data-t="pen"><span class="sw" style="background:#111"></span>펜</button>
+    <button class="tool" data-t="eraser">⌫ 지우개</button>
+    <span class="sep"></span>
+    <button class="tool" data-a="undo">↶ 되돌리기</button>
+    <button class="tool" data-a="clear">전체 지우기</button>
+  </div>`;
+}
+function bindToolbar(){
+  Object.values(S.ink).forEach(k=>k.onaction=ink=>S.hist.push(ink));
+  $('#tb').addEventListener('click',e=>{
+    const b=e.target.closest('.tool'); if(!b) return;
+    if(b.dataset.a==='undo'){ const ink=S.hist.pop(); if(ink) ink.undo(); return; }
+    if(b.dataset.a==='clear'){ ask('문제지와 구상지의 필기를 모두 지울까요?','지우기',true).then(ok=>{ if(ok) Object.values(S.ink).forEach(k=>k.clear()); }); return; }
+    $('#tb').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+    Object.values(S.ink).forEach(k=>k.tool=b.dataset.t);
+  });
+}
+const MEMO_SHEET = `<div class="ex-head"><div class="tt"><div class="s1">교직적성 심층면접</div><div class="s2">구상지</div></div></div><div class="ruled"></div>`;
+
+/* ---------- 한 장 화면 맞춤 ---------- */
+// 시트를 설계 크기(DW×DH)로 고정해 두고 글자 크기를 맞춘 뒤, 화면 칸에 맞게 통째로 확대·축소
+function sheetEl(id,html,cls=''){ return `<div class="sheet fit ${cls}" id="${id}"><div class="pf-in">${html}</div></div>`; }
+function fitFont(el,DW,DH,fs){
+  el.style.width=DW+'px'; el.style.height=DH+'px';
+  if(fs){ el.style.fontSize=fs+'px'; return fs; }
+  const pin=el.querySelector('.pf-in'); pin.classList.add('measure');
+  const cs=getComputedStyle(el), maxH=DH-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  fs=17; el.style.fontSize=fs+'px';
+  while(fs>9 && pin.scrollHeight>maxH){ fs-=.25; el.style.fontSize=fs+'px'; }
+  pin.classList.remove('measure'); return fs;
+}
+function place(box,el,DW,DH,mode){
+  const aw=box.clientWidth, ah=box.clientHeight;
+  const k = mode==='width' ? Math.min(aw/DW,1.15) : Math.min(aw/DW, ah/DH);
+  el.style.transform=`scale(${k})`;
+  el.style.left=Math.max(0,(aw-DW*k)/2)+'px'; el.style.top='0px';
+  if(mode==='width') box.style.height=(DH*k)+'px';
+}
+function placeAll(){ (S.fits||[]).forEach(f=>{ if(document.body.contains(f.el)) place(f.box,f.el,f.DW,f.DH,f.mode); }); }
+window.addEventListener('resize',()=>requestAnimationFrame(placeAll));
+function addFit(box,el,DW,DH,mode){ S.fits=S.fits||[]; S.fits.push({box,el,DW,DH,mode}); place(box,el,DW,DH,mode); }
+async function fontsReady(){ try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){} }
+function defaultLayout(){ return {pW:860,pH:780,pF:0,mW:520,mH:780}; }
+
+function viewPrep(){
+  S.view='prep'; const s=S.session, st=settings();
+  mount(`<div class="shell"><div class="topbar"><div class="topbar-in">
+      <span class="phase"><span class="tag">구상실</span></span><span class="who">${esc(s.name)}</span>
+      <span class="spacer"></span>${inkToolbar()}<span class="spacer"></span>
+      <div class="timer" id="tm">${fmt(st.prepMin*60)}<small>구상 시간</small></div>
+      <button class="btn navy" id="toRoom">평가실 입실 →</button>
+    </div></div>
+    <div class="split">
+      <div class="pane" id="paneL">${sheetEl('paper',paperHTML(s))}</div>
+      <div class="pane" id="paneR">${sheetEl('memo',MEMO_SHEET,'memo-sheet')}</div>
+    </div></div>
+    <div class="veil" id="ready"><div class="veil-card" style="text-align:center">
+      <div class="big">✎</div><h2>구상실에 들어왔어요</h2>
+      <p>시작을 누르면 문제지가 펼쳐지고 <b>${st.prepMin}분</b> 구상 시간이 흘러가요.</p>
+      <div class="row" style="justify-content:center"><button class="btn ghost" id="cancelExam">나가기</button><button class="btn navy" id="startPrep">구상 시작</button></div></div></div>`);
+  // 지금 화면 칸 크기로 한 장 설계 → 평가실·기록에서도 같은 배치로 보여 줌
+  const L=$('#paneL'), R=$('#paneR');
+  const lay={pW:Math.round(L.clientWidth),pH:Math.round(L.clientHeight),mW:Math.round(R.clientWidth),mH:Math.round(R.clientHeight)};
+  const paper=$('#paper'), memo=$('#memo');
+  paper.style.visibility='hidden';
+  fontsReady().then(()=>{
+    if(!document.body.contains(paper)) return;
+    lay.pF=fitFont(paper,lay.pW,lay.pH); fitFont(memo,lay.mW,lay.mH,15);
+    S.layout=lay; addFit(L,paper,lay.pW,lay.pH); addFit(R,memo,lay.mW,lay.mH);
+    paper.style.visibility='';
+    S.ink.paper=new Ink(paper); S.ink.memo=new Ink(memo); bindToolbar();
+  });
+  $('#cancelExam').onclick=async()=>{ if(!await ask('이번 출제를 취소하고 나갈까요?\n(뽑힌 문항은 본 것으로 기록돼요)','나가기')) return; s.status='취소'; await Store.saveSession(s); viewLobby(); };
+  $('#startPrep').onclick=()=>{
+    $('#ready').remove(); beep(660,.15);
+    const total=st.prepMin*60, t0=Date.now(); let warned=false, ended=false;
+    const tick=()=>{ const el=(Date.now()-t0)/1000, left=total-el, tm=$('#tm'); if(!tm) return;
+      s.prepSec=Math.round(el);
+      if(left>=0){ tm.innerHTML=`${fmt(left)}<small>구상 시간</small>`; tm.className='timer'+(left<=60?' warn':''); if(left<=60&&!warned){ warned=true; beep(880,.15,2); } }
+      else { tm.innerHTML=`+${fmt(-left)}<small>구상 시간 초과</small>`; tm.className='timer over';
+        if(!ended){ ended=true; beep(520,.35,3); Object.values(S.ink).forEach(k=>k.sheet.classList.add('locked'));
+          const v=document.createElement('div'); v.className='veil'; v.innerHTML=`<div class="veil-card" style="text-align:center"><div class="big">⏰</div><h2>구상 시간이 끝났어요</h2><p>실제 시험에서는 펜을 내려놓아야 해요.</p><div class="row" style="justify-content:center"><button class="btn" id="unlock">필기 조금 더 하기</button><button class="btn navy" id="goRoom2">평가실 입실 →</button></div></div>`;
+          document.body.appendChild(v); $('#unlock',v).onclick=()=>{ v.remove(); Object.values(S.ink).forEach(k=>k.sheet.classList.remove('locked')); }; $('#goRoom2',v).onclick=()=>{ v.remove(); $('#toRoom').click(); }; } } };
+    tick(); S.timers.push(setInterval(tick,250));
+  };
+  $('#toRoom').onclick=async()=>{
+    if(!S.ink.paper) return;
+    S.notes={paper:S.ink.paper.strokes.slice(),memo:S.ink.memo.strokes.slice(),layout:S.layout};
+    IDB.put('notes',s.id,S.notes);
+    s.status='면접 중'; Store.saveSession(s); viewRoom();
+  };
+}
+
+/* ---------- 녹음 ---------- */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const INAPP = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|everytimeApp|Whale\/.*Mobile.*inapp/i.test(navigator.userAgent);
+// 녹음할 수 없는 환경이면 이유를 알려 줌 (없으면 '')
+function micProblem(){
+  if(INAPP) return '카카오톡 같은 앱 안 브라우저에서는 녹음이 안 돼요. 오른쪽 위 메뉴에서 "사파리(다른 브라우저)로 열기"를 눌러 주세요.';
+  if(!window.isSecureContext) return '녹음은 https 주소에서만 돼요. 파일로 열지 말고 사이트 주소(버셀)로 열어 주세요.';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder) return '이 브라우저는 녹음을 지원하지 않아요. 아이폰은 사파리, 갤럭시는 크롬으로 열어 주세요.';
+  return '';
+}
+function micErrorText(e){
+  const n=e&&e.name||'';
+  if(n==='NotAllowedError'||n==='SecurityError') return IOS?'마이크 권한이 막혀 있어요. 주소창의 "가가" 버튼 → 웹 사이트 설정 → 마이크를 "허용"으로 바꾼 뒤 새로고침해 주세요.':'마이크 권한이 막혀 있어요. 주소창 왼쪽 자물쇠 → 마이크 "허용"으로 바꾼 뒤 새로고침해 주세요.';
+  if(n==='NotFoundError') return '마이크를 찾지 못했어요.';
+  if(n==='NotReadableError') return '다른 앱이 마이크를 쓰고 있어요. 통화·녹음 앱을 닫고 다시 해 주세요.';
+  return micProblem()||'마이크를 사용할 수 없어요. ('+(n||'알 수 없는 오류')+')';
+}
+async function startRecorder(){
+  const stream=await navigator.mediaDevices.getUserMedia({audio:IOS?true:{echoCancellation:true,noiseSuppression:true}});
+  // 아이폰·아이패드 사파리는 mp4(AAC)가 가장 안정적
+  const types=IOS?['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm']:['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+  const mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const opts=mime?(IOS?{mimeType:mime}:{mimeType:mime,audioBitsPerSecond:48000}):undefined;
+  const mr=new MediaRecorder(stream,opts);
+  const chunks=[]; mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  if(IOS) mr.start(); else mr.start(1000);   // 사파리는 조각 녹음 시 파일이 깨지는 경우가 있어 한 번에 받음
+  let raf=0;
+  if(!IOS){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const src=actx.createMediaStreamSource(stream); const an=actx.createAnalyser(); an.fftSize=512; src.connect(an);
+    const buf=new Uint8Array(an.fftSize); const loop=()=>{ an.getByteTimeDomainData(buf); let m=0; for(const v of buf) m=Math.max(m,Math.abs(v-128)); const el=$('#meter i'); if(el) el.style.width=Math.min(100,m/64*100)+'%'; raf=requestAnimationFrame(loop); }; loop(); }catch(e){} }
+  else { const el=$('#meter'); if(el) el.style.display='none'; }
+  return { stop:()=>new Promise(res=>{ cancelAnimationFrame(raf); let done=false; const fin=()=>{ if(done) return; done=true; stream.getTracks().forEach(t=>t.stop()); res(new Blob(chunks,{type:mr.mimeType||mime||'audio/mp4'})); };
+      mr.onstop=()=>setTimeout(fin,50); try{ if(mr.state!=='inactive'){ if(IOS&&mr.requestData) try{ mr.requestData(); }catch(e){} mr.stop(); } else fin(); }catch(e){ fin(); } setTimeout(fin,3000); }) };
+}
+
+/* ---------- 마이크 테스트 (3초 녹음 후 재생) ---------- */
+async function micTest(btn,out){
+  const p=micProblem(); if(p){ out.textContent='✕ '+p; return; }
+  btn.disabled=true; out.textContent='3초 동안 말해 보세요…';
+  try{ const r=await startRecorder(); await new Promise(z=>setTimeout(z,3000)); const blob=await r.stop();
+    if(!blob.size||blob.size<1500){ out.textContent='✕ 녹음 파일이 비어 있어요. 이 기기·브라우저에서는 녹음이 어려워요.'; }
+    else { out.innerHTML=`✓ 녹음됐어요 (${Math.round(blob.size/1024)}KB). <audio controls src="${URL.createObjectURL(blob)}" style="width:100%;margin-top:6px"></audio>`; } }
+  catch(e){ out.textContent='✕ '+micErrorText(e); }
+  btn.disabled=false;
+}
+
+/* ---------- 실시간 받아쓰기 (브라우저 음성 인식) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function startDictation(getSeg,onUpdate){
+  const tx=['','','',''], st={active:true,interim:'',fail:0,ok:false,dead:false};
+  let rec=null;
+  const add=(i,txt)=>{ txt=txt.trim(); if(!txt) return; tx[i]=(tx[i]?tx[i]+' ':'')+txt; };
+  const mk=()=>{
+    rec=new SR(); rec.lang='ko-KR'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+    rec.onresult=e=>{ st.ok=true; st.fail=0; let inter='';
+      for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i]; if(r.isFinal) add(getSeg(),r[0].transcript); else inter+=r[0].transcript; }
+      st.interim=inter; onUpdate(tx,st); };
+    rec.onerror=e=>{ if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){ st.fail++; if(st.fail>=3||e.error!=='audio-capture'){ st.dead=true; st.active=false; onUpdate(tx,st); } } };
+    rec.onend=()=>{ if(st.interim){ add(getSeg(),st.interim); st.interim=''; onUpdate(tx,st); }
+      if(st.active) setTimeout(()=>{ if(st.active){ try{ mk(); rec.start(); }catch(err){ st.dead=true; st.active=false; onUpdate(tx,st); } } },250); };
+  };
+  try{ mk(); rec.start(); }catch(e){ st.dead=true; st.active=false; }
+  return { tx, st, stop:()=>new Promise(res=>{ const done=()=>{ if(st.interim){ add(getSeg(),st.interim); st.interim=''; } res(tx.slice()); };
+      if(!st.active||!rec){ done(); return; } st.active=false; rec.onend=()=>done(); try{ rec.stop(); }catch(e){ done(); } setTimeout(done,1500); }) };
+}
+
+/* ---------- 평가실 ---------- */
+function viewRoom(){
+  S.view='room'; const s=S.session, st=settings();
+  const lay=(S.notes&&S.notes.layout)||defaultLayout();
+  const labels=['구상형 1','구상형 2','구상형 3','즉답형'];
+  mount(`<div class="shell"><div class="topbar"><div class="topbar-in">
+      <span class="phase"><span class="tag" style="background:var(--rose-d)">평가실</span></span><span class="who">${esc(s.name)}</span>
+      <span class="spacer"></span>
+      <div class="seg"><button class="tab on" data-p="paper">문제지</button><button class="tab" data-p="qs" id="qsTab" disabled>즉답형 질문지</button></div>
+      <span class="spacer"></span>
+      <div class="timer" id="tm">${fmt(st.ansMin*60)}<small>면접 시간</small></div>
+    </div></div>
+    <div class="split">
+      <div class="pane" id="paneL">${sheetEl('paper',paperHTML(s),'locked')}${sheetEl('qs',qsheetHTML(s),'qsheet hidden')}</div>
+      <div class="pane" id="paneR">${sheetEl('memo',MEMO_SHEET,'memo-sheet locked')}</div>
+    </div>
+    <div class="dock"><div class="dock-in">
+      <span class="rec off" id="rec"><span class="r"></span><span id="recT">녹음 대기</span><span class="meter" id="meter"><i></i></span></span>
+      <span class="rec off hidden" id="dict" style="color:var(--lav-d)"><span id="dictT">받아쓰기</span></span>
+      <div class="steps" id="steps">${labels.map((l,i)=>`<span class="step" data-i="${i}">${l} <span class="sv">0:00</span></span>`).join('')}</div>
+      <span class="spacer"></span>
+      <button class="btn lav" id="next">다음 문항 →</button>
+      <button class="btn rose" id="finish">이상입니다 (종료)</button>
+    </div></div></div>
+    <div class="veil" id="ready"><div class="veil-card" style="text-align:center">
+      <div class="big">🎙</div><h2>평가실 입실</h2>
+      <p>문항이 바뀔 때마다 <b>다음 문항</b>을 누르면 문항별 시간이 기록돼요.<br>구상형 3번 다음에 즉답형 질문지가 펼쳐져요.</p>
+      ${IOS?`<p style="font-size:13px">아이폰·아이패드는 녹음과 받아쓰기를 동시에 하면 녹음이 끊길 수 있어 <b>녹음만</b> 해요.</p>`:SR?`<label class="checks" style="justify-content:center;display:flex;margin-top:10px"><label><input type="checkbox" id="useDict" checked>답변을 글로 받아쓰기</label></label>`:`<p style="font-size:13px">이 브라우저는 받아쓰기를 지원하지 않아 녹음만 돼요. (크롬에서 열면 받아쓰기도 돼요)</p>`}
+      <div class="row" style="justify-content:center"><button class="btn" id="noRec">녹음 없이 시작</button><button class="btn navy" id="withRec">녹음하며 시작</button></div></div></div>`);
+  const L=$('#paneL'), R=$('#paneR'), paper=$('#paper'), qs=$('#qs'), memo=$('#memo');
+  fitFont(paper,lay.pW,lay.pH,lay.pF||0); fitFont(memo,lay.mW,lay.mH,15);
+  qs.classList.remove('hidden'); fitFont(qs,lay.pW,lay.pH,0); qs.classList.add('hidden');
+  addFit(L,paper,lay.pW,lay.pH); addFit(L,qs,lay.pW,lay.pH); addFit(R,memo,lay.mW,lay.mH);
+  S.ink.paper=new Ink(paper); S.ink.paper.load(S.notes.paper);
+  S.ink.memo=new Ink(memo); S.ink.memo.load(S.notes.memo);
+  const show=p=>{ document.querySelectorAll('.seg .tab').forEach(x=>x.classList.toggle('on',x.dataset.p===p)); paper.classList.toggle('hidden',p!=='paper'); qs.classList.toggle('hidden',p!=='qs'); };
+  document.querySelectorAll('.seg .tab').forEach(t=>t.onclick=()=>{ if(!t.disabled) show(t.dataset.p); });
+  let seg=0, segStart=0, t0=0, running=false; const ans=[0,0,0,0];
+  const paint=()=>{ document.querySelectorAll('.step').forEach((el,i)=>{ el.classList.toggle('cur',i===seg&&running); el.classList.toggle('done',i<seg); }); $('#next').disabled=!running||seg>=3; };
+  const begin=async(withRec)=>{
+    if(withRec){ const pb=micProblem(); if(pb){ S.rec=null; toast(pb+' 이번엔 녹음 없이 진행해요.',6000); } else { try{ S.rec=await startRecorder(); $('#rec').classList.remove('off'); }catch(e){ S.rec=null; toast(micErrorText(e)+' 이번엔 녹음 없이 진행해요.',6000); } } }
+    const wantDict=SR&&!IOS&&$('#useDict')&&$('#useDict').checked;
+    $('#ready').remove(); beep(660,.15);
+    running=true; t0=Date.now(); segStart=t0; paint();
+    if(wantDict){ const d=$('#dict'); d.classList.remove('hidden','off');
+      S.dict=startDictation(()=>seg,(tx,st)=>{ const el=$('#dictT'); if(!el) return;
+        if(st.dead){ el.textContent='받아쓰기 안 됨'; d.classList.add('off'); if(!st.warned){ st.warned=true; toast('이 기기에서는 받아쓰기가 멈췄어요. 녹음은 계속돼요.',4000); } return; }
+        const n=tx.join(' ').replace(/\s+/g,'').length; el.textContent=`받아쓰기 ${n}자`; }); }
+    const total=st.ansMin*60; let warned=false, ended=false;
+    const tick=()=>{ const now=Date.now(), el=(now-t0)/1000, left=total-el, tm=$('#tm'); if(!tm) return;
+      if(left>=0){ tm.innerHTML=`${fmt(left)}<small>면접 시간</small>`; tm.className='timer'+(left<=60?' warn':''); if(left<=60&&!warned){ warned=true; beep(880,.15,2); } }
+      else { tm.innerHTML=`+${fmt(-left)}<small>시간 초과</small>`; tm.className='timer over'; if(!ended){ ended=true; beep(520,.35,3); toast('면접 시간이 끝났어요. 마무리하고 "이상입니다"를 눌러 주세요.',4000); } }
+      ans[seg]=(now-segStart)/1000; const sv=document.querySelectorAll('.step .sv')[seg]; if(sv) sv.textContent=fmt(ans[seg]);
+      const rt=$('#recT'); if(rt&&S.rec) rt.textContent='녹음 '+fmt(el); };
+    tick(); S.timers.push(setInterval(tick,250));
+  };
+  $('#withRec').onclick=()=>begin(true);
+  $('#noRec').onclick=()=>begin(false);
+  $('#next').onclick=()=>{ if(!running||seg>=3) return; const now=Date.now(); ans[seg]=(now-segStart)/1000; seg++; segStart=now; paint();
+    if(seg===3){ $('#qsTab').disabled=false; show('qs'); toast('즉답형 질문지를 펼쳤어요.'); } };
+  $('#finish').onclick=async()=>{
+    if(!running){ return; }
+    if(seg<3 && !await ask('아직 즉답형까지 가지 않았어요. 그래도 종료할까요?','종료')) return;
+    const now=Date.now(); ans[seg]=(now-segStart)/1000; running=false; clearTimers();
+    s.ans=ans.map(x=>Math.round(x)); s.totalSec=Math.round((now-t0)/1000); s.status='완료';
+    if(S.dict){ s.transcript=await S.dict.stop(); S.dict=null; }
+    let blob=null; if(S.rec){ blob=await S.rec.stop(); S.rec=null; if(blob.size>1500) await IDB.put('audio',s.id,blob); else { blob=null; toast('녹음 파일이 비어 있어요. 설정의 "마이크 테스트"로 확인해 주세요.',5000); } }
+    S.lastBlob=blob; await Store.saveSession(s); beep(740,.12,2);
+    viewResult(s.id);
+  };
+  paint();
+}
+
+/* ---------- 결과/세부 화면 (응시자용) ---------- */
+function txList(s){ let tx=s.transcript; if(typeof tx==='string'){ try{ tx=JSON.parse(tx); }catch(e){ tx=null; } } return Array.isArray(tx)?tx:null; }
+function transcriptCard(s,editable){
+  const tx=txList(s);
+  if(!tx||!tx.some(x=>x&&x.trim())) return `<div class="card"><h3>답변 받아쓰기</h3><div class="empty">받아쓴 내용이 없어요.</div></div>`;
+  return `<div class="card" id="txCard"><h3>답변 받아쓰기 <button class="btn ghost sm" id="txCopy">복사</button>${editable?'<button class="btn ghost sm" id="txSave">수정 저장</button>':''}</h3>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">음성 인식이라 틀린 글자가 있을 수 있어요.${editable?' 직접 고쳐서 저장할 수 있어요.':''}</div>
+    ${SLOTS.map((k,i)=>`<div class="rb-item"><div class="rb-label">${SLOT_LABEL[k]}<small>${fmt((s.ans||[])[i]||0)}</small></div>${editable?`<textarea data-i="${i}">${esc(tx[i]||'')}</textarea>`:`<div style="font-size:14.5px;line-height:1.75;white-space:pre-wrap">${esc(tx[i]||'')||'<span style="color:var(--muted)">(없음)</span>'}</div>`}</div>`).join('')}</div>`;
+}
+function bindTranscript(s){
+  const card=$('#txCard'); if(!card) return;
+  const cur=()=>{ const tas=card.querySelectorAll('textarea'); return tas.length?[...tas].map(x=>x.value.trim()):txList(s); };
+  $('#txCopy').onclick=async()=>{ const tx=cur(); const text=SLOTS.map((k,i)=>`[${SLOT_LABEL[k]}]\n${tx[i]||''}`).join('\n\n');
+    try{ await navigator.clipboard.writeText(text); toast('복사했어요.'); }catch(e){ toast('복사하지 못했어요.'); } };
+  const sv=$('#txSave'); if(sv) sv.onclick=async()=>{ s.transcript=cur(); await Store.saveSession(s); toast('받아쓰기를 저장했어요.'); };
+}
+
+function timeBars(s){
+  const st=settings(), target=st.ansMin*60/4, mx=Math.max(target*1.6,...(s.ans||[]).map(Number));
+  return `<div class="bars">${SLOTS.map((k,i)=>{ const v=+(s.ans||[])[i]||0; return `<div class="bar"><span>${SLOT_LABEL[k]}</span><span class="tr"><i class="${v>target*1.15?'over':''}" style="width:${v/mx*100}%"></i><span class="mark" style="left:${target/mx*100}%"></span></span><span class="v">${fmt(v)}</span></div>`; }).join('')}</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:8px">세로선 = 균등 배분 기준(${fmt(target)}) · 총 ${fmt(s.totalSec||0)} / 구상 ${fmt(s.prepSec||0)}</div>`;
+}
+function evalData(ev){ try{ return typeof ev.data==='string'?JSON.parse(ev.data):(ev.data||{}); }catch(e){ return {}; } }
+function evalSummary(ev){
+  const d=evalData(ev), T=ckScore(d), M={o:'○',s:'△',x:'X'};
+  const groups=[...CK.qs.map(q=>({id:q.id,title:q.title})), ...CK.skill.map(g=>({id:g.id,title:g.title}))];
+  const secs=groups.map(G=>{
+    const rows=CK_ROWS.filter(r=>r.group===G.id);
+    const marked=rows.filter(r=>d['c_'+r.key]); const fb=rows.filter(r=>(d['f_'+r.key]||'').trim());
+    if(!marked.length&&!fb.length) return '';
+    const cnt=['o','s','x'].map(k=>{ const n=marked.filter(r=>d['c_'+r.key]===k).length; return n?`${M[k]} ${n}`:''; }).filter(Boolean).join(' · ');
+    const lines=rows.filter(r=>(d['c_'+r.key]&&d['c_'+r.key]!=='o')||(d['f_'+r.key]||'').trim()).map(r=>{
+      const m=d['c_'+r.key], f=(d['f_'+r.key]||'').trim();
+      return `<div class="ev-row"><span class="mk-${m||'n'}">${m?M[m]:'·'}</span><div><div class="ev-q">${esc(r.text)}</div>${f?`<div class="ev-note">${esc(f).replace(/\n/g,'<br>')}</div>`:''}</div></div>`; }).join('');
+    const gs=T&&T.groups[G.id]!=null?` <span class="ev-gs">${T.groups[G.id]}/${GROUP_MAX[G.id]}점</span>`:'';
+    return `<div class="ev-sec"><div class="ev-st">${esc(G.title)}${gs}${cnt?` <span>${cnt}</span>`:''}</div>${lines}</div>`; }).join('');
+  const texts=CK.texts.map(x=>{ const v=(d[x.id]||'').trim(); return v?`<div class="ev-sec"><div class="ev-st">${esc(x.label)}</div><div class="ev-note">${esc(v).replace(/\n/g,'<br>')}</div></div>`:''; }).join('');
+  return `<div class="ev"><div class="h">${esc(ev.evaluator)}${ev.evaluator===ev.examinee?' (자기 평가)':''}<span>${T?`예상 점수 <b class="ev-tot">${T.total}/${CK_TOTAL}</b> · `:''}${dstr(ev.createdAt)}</span></div><div class="r">${secs}${texts}</div></div>`;
+}
+async function audioBlock(s){
+  const blob=(S.lastBlob&&S.session&&S.session.id===s.id)?S.lastBlob:await IDB.get('audio',s.id);
+  let h='';
+  if(blob&&blob.size){ const u=URL.createObjectURL(blob); const ext=(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm');
+    h+=`<audio controls src="${u}"></audio><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn sm" href="${u}" download="면접_${esc(s.name)}_${s.createdAt.slice(0,10)}.${ext}">⬇ 녹음 파일 받기</a>
+      ${Store.online?(s.audioUrl?`<span class="pill done">드라이브 공유됨</span>`:`<button class="btn sm lav" id="upAudio">드라이브에 올려 스터디원과 공유</button>`):''}</div>`; }
+  else if(s.audioUrl){ h+=`<div style="font-size:14px;color:var(--muted)">이 기기에는 녹음이 없어요. 공유된 녹음을 들어 보세요.</div>`; }
+  else h+=`<div class="empty">녹음이 없어요.</div>`;
+  if(s.audioUrl) h+=`<div style="margin-top:8px"><a class="btn sm mint" href="${esc(s.audioUrl)}" target="_blank" rel="noopener">▶ 드라이브에서 듣기</a></div>`;
+  return { html:h, blob };
+}
+function ckRow(r){
+  return `<tr><td class="ck-q">${esc(r.text)}</td>
+    <td><div class="marks" data-id="c_${r.key}">${MARKS.map(([v,l])=>`<button type="button" data-v="${v}" class="mk-${v}">${l}</button>`).join('')}</div></td>
+    <td><textarea class="ck-fb" rows="1" data-id="f_${r.key}" placeholder="피드백"></textarea></td></tr>`;
+}
+function ckTable(rows){ return `<table class="rs ck"><thead><tr><th>세부 점검 내용</th><th style="width:118px">체크</th><th style="width:38%">피드백</th></tr></thead><tbody>${rows.map(ckRow).join('')}</tbody></table>`; }
+function rubricForm(prefix,s){
+  const ans=(s&&s.ans)||[];
+  const timeLine=`<div class="ck-time">${CK.qs.map((q,i)=>`<span><b>${esc(q.title)}</b> ${ans[i]?fmt(ans[i]):'–'}</span>`).join('')}<span><b>전체</b> ${s&&s.totalSec?fmt(s.totalSec):'–'}</span></div>`;
+  const contentSecs=CK.qs.map(q=>`<div class="rs-sec"><div class="rs-h">${esc(q.title)}<span class="rs-sum" data-sum="${q.id}">– / ${GROUP_MAX[q.id]}점</span></div>${ckTable(CK_ROWS.filter(r=>r.group===q.id))}</div>`).join('');
+  const skillSecs=CK.skill.map(g=>`<div class="rs-sec"><div class="rs-h">${esc(g.title)}<span class="rs-sum" data-sum="${g.id}">– / ${GROUP_MAX[g.id]}점</span></div>${g.id==='time'?timeLine:''}${ckTable(CK_ROWS.filter(r=>r.group===g.id))}</div>`).join('');
+  const texts=CK.texts.map(x=>`${x.head?`<div class="ck-part">${esc(x.head)}</div>`:''}<div class="rs-sub">${esc(x.label)}</div><textarea class="rs-note" data-id="${x.id}" placeholder="${esc(x.ph)}"></textarea>`).join('');
+  return `<div class="rs-total">예상 점수 <b data-total>–</b> / ${CK_TOTAL}점 <small data-note style="font-weight:500;opacity:.8;margin-left:6px">○ 만점 · △ 절반 · X 0점</small></div>
+    <div class="ck-part">1) 면접의 내용</div>${contentSecs}
+    <div class="ck-part">2) 면접의 기술</div>${skillSecs}
+    ${texts}`;
+}
+function bindRubric(root){
+  const recalc=()=>{ const d=readRubric(root), S=ckScore(d);
+    const T=root.querySelector('[data-total]'); if(T) T.textContent=S?S.total:'–';
+    Object.keys(GROUP_MAX).forEach(k=>{ const el=root.querySelector(`[data-sum="${k}"]`); if(el) el.textContent=`${S&&S.groups[k]!=null?S.groups[k]:'–'} / ${GROUP_MAX[k]}점`; }); };
+  root.querySelectorAll('.marks').forEach(g=>g.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const on=b.classList.contains('on'); g.querySelectorAll('button').forEach(x=>x.classList.remove('on')); if(!on) b.classList.add('on'); recalc(); }));
+  root.querySelectorAll('textarea.ck-fb').forEach(ta=>ta.addEventListener('input',()=>{ ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; }));
+}
+function readRubric(root){
+  const d={};
+  CK_ROWS.forEach(r=>{ const b=root.querySelector(`.marks[data-id="c_${r.key}"] button.on`); d['c_'+r.key]=b?b.dataset.v:null; const ta=root.querySelector(`textarea[data-id="f_${r.key}"]`); d['f_'+r.key]=ta?ta.value.trim():''; });
+  CK.texts.forEach(x=>{ const ta=root.querySelector(`textarea[data-id="${x.id}"]`); d[x.id]=ta?ta.value.trim():''; });
+  return d;
+}
+function rubricEmpty(d){ return Object.values(d).every(v=>v==null||v===''||(Array.isArray(v)&&!v.length)); }
+
+async function viewResult(sessionId,fromRecords){
+  S.view='result';
+  const {list}=await Store.listSessions({name:S.me});
+  const s=list.find(x=>x.id===sessionId)||S.session; if(!s){ viewRecords(); return; }
+  mount(`<div class="topbar"><div class="topbar-in"><button class="iconbtn" id="back">←</button><span class="phase">${fromRecords?'면접 기록':'면접 완료'}</span><span class="who">${esc(s.name)} · ${dstr(s.createdAt)}</span><span class="spacer"></span><button class="btn sm" id="home">처음으로</button></div></div>
+    <div class="page">
+      ${fromRecords?'':`<h2>수고했어요!</h2><p class="lead">녹음을 다시 들어 보고, 스터디원 평가를 기다려 보세요. 평가가 들어오면 아래에 자동으로 나타나요.</p>`}
+      <div class="grid2">
+        <div class="card"><h3>문항별 답변 시간</h3>${timeBars(s)}</div>
+        <div class="card"><h3>녹음</h3><div id="aud"><div class="empty">불러오는 중…</div></div></div>
+      </div>
+      ${transcriptCard(s,s.name===S.me)}
+      <div class="card"><h3>받은 평가 <button class="btn ghost sm" id="refresh">↻ 새로고침</button></h3><div id="evs"><div class="empty">불러오는 중…</div></div>
+        <div style="margin-top:12px"><button class="btn sm lav" id="selfEv">자기 평가 남기기</button></div><div id="selfBox"></div></div>
+      <div class="card"><h3>내 문제지와 필기</h3><div class="tabs"><button class="tab on" data-p="paper">문제지</button><button class="tab" data-p="memo">구상지</button><button class="tab" data-p="qs">즉답형 질문지</button></div>
+        <div class="fitcard" id="fc">${sheetEl('paper',paperHTML(s),'locked')}${sheetEl('memo',MEMO_SHEET,'memo-sheet locked hidden')}${sheetEl('qs',qsheetHTML(s),'qsheet hidden')}</div></div>
+    </div>`);
+  $('#back').onclick=()=>fromRecords?viewRecords():viewLobby(); $('#home').onclick=viewLobby; bindTranscript(s);
+  const notes=(S.session&&S.session.id===s.id&&S.notes)||await IDB.get('notes',s.id)||{paper:[],memo:[]};
+  if(!$('#paper')) return;
+  const lay=notes.layout||defaultLayout(), fc=$('#fc');
+  const dims={paper:[lay.pW,lay.pH,lay.pF||0],memo:[lay.mW,lay.mH,15],qs:[lay.pW,lay.pH,0]};
+  const showR=p=>{ ['paper','memo','qs'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==p)); const [w,h]=dims[p]; S.fits=[]; addFit(fc,$('#'+p),w,h,'width'); };
+  ['paper','memo','qs'].forEach(id=>{ const el=$('#'+id); el.classList.remove('hidden'); fitFont(el,...dims[id]); if(id!=='paper') el.classList.add('hidden'); });
+  showR('paper');
+  S.ink.paper=new Ink($('#paper')); S.ink.paper.load(notes.paper); S.ink.memo=new Ink($('#memo')); S.ink.memo.load(notes.memo);
+  document.querySelectorAll('.card .tab').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.card .tab').forEach(x=>x.classList.toggle('on',x===t)); showR(t.dataset.p); });
+  const a=await audioBlock(s); if(!$('#aud')) return; $('#aud').innerHTML=a.html;
+  const up=$('#upAudio'); if(up) up.onclick=async()=>{ up.disabled=true; up.textContent='올리는 중…'; try{ const url=await Store.uploadAudio(s.id,a.blob,`면접_${s.name}_${s.createdAt.slice(0,16).replace(/[:T]/g,'-')}`); s.audioUrl=url; Store.putLocalSession({id:s.id,audioUrl:url}); toast('드라이브에 올렸어요. 스터디원 평가 화면에서 들을 수 있어요.'); viewResult(s.id,fromRecords); }catch(e){ up.disabled=false; up.textContent='다시 시도'; toast('업로드에 실패했어요. 앱스 스크립트 권한(드라이브)을 확인해 주세요.'); } };
+  const loadEvs=async()=>{ const evs=await Store.listEvals({sessionId:s.id}); const box=$('#evs'); if(!box) return;
+    box.innerHTML=evs.length?evs.map(evalSummary).join(''):`<div class="empty">아직 받은 평가가 없어요.</div>`; };
+  loadEvs(); $('#refresh').onclick=loadEvs; if(Store.online) S.poll=setInterval(loadEvs,15000);
+  $('#selfEv').onclick=()=>{ const box=$('#selfBox'); if(box.innerHTML){ box.innerHTML=''; return; }
+    box.innerHTML=`<div style="margin-top:12px">${rubricForm('self_',s)}<div style="text-align:right;margin-top:10px"><button class="btn navy" id="selfSave">자기 평가 저장</button></div></div>`; bindRubric(box);
+    $('#selfSave').onclick=async()=>{ const d=readRubric(box); if(rubricEmpty(d)){ toast('한 항목 이상 입력해 주세요.'); return; }
+      await Store.addEval({id:uid('E'),sessionId:s.id,examinee:s.name,evaluator:s.name,createdAt:new Date().toISOString(),data:JSON.stringify(d)}); box.innerHTML=''; toast('저장했어요.'); loadEvs(); }; };
+}
+
+/* ---------- 스터디원 평가 ---------- */
+async function viewEvalList(){
+  S.view='evalList';
+  mount(`<div class="topbar"><div class="topbar-in"><button class="iconbtn" id="back">←</button><span class="phase"><span class="tag" style="background:var(--lav-d)">평가</span>스터디원 평가하기</span><span class="who">평가자: ${esc(S.me)}</span><span class="spacer"></span><button class="btn sm" id="refresh">↻ 새로고침</button></div></div>
+    <div class="page"><h2>누구를 평가할까요?</h2><p class="lead">면접 중인 스터디원을 고르면 같은 문제지를 보면서 평가할 수 있어요.</p><div id="lst"><div class="empty">불러오는 중…</div></div></div>`);
+  $('#back').onclick=viewLobby;
+  const load=async()=>{ const {list,source}=await Store.listSessions({limit:60}); const box=$('#lst'); if(!box) return;
+    const shown=list.filter(s=>s.status!=='취소');
+    if(source==='error') toast('시트에 연결하지 못해 이 기기 기록만 보여요.');
+    box.innerHTML=shown.length?shown.map(s=>`<div class="list-item" data-id="${s.id}"><span class="nm">${esc(s.name)}</span>
+      <span class="meta">${dstr(s.createdAt)} · 구상형 ${s.g1}·${s.g2}·${s.g3}회 / 즉답형 ${s.j}회${s.name===S.me?' · <b>내 면접</b>':''}</span>
+      <span class="pill ${s.status==='완료'?'done':'live'}">${esc(s.status||'')}</span></div>`).join(''):`<div class="empty">아직 면접 기록이 없어요.</div>`;
+    box.querySelectorAll('.list-item').forEach(el=>el.onclick=()=>viewEvalDetail(shown.find(x=>x.id===el.dataset.id)));
+  };
+  load(); $('#refresh').onclick=load; if(Store.online) S.poll=setInterval(load,15000);
+}
+async function viewEvalDetail(s){
+  S.view='evalDetail';
+  mount(`<div class="topbar"><div class="topbar-in"><button class="iconbtn" id="back">←</button><span class="phase">${esc(s.name)} 님 평가</span><span class="who">${dstr(s.createdAt)} · 평가자 ${esc(S.me)}</span><span class="spacer"></span></div></div>
+    <div class="page">
+      ${s.name===S.me?'<div class="notice">내 면접이에요. 여기서 남기면 자기 평가로 저장돼요.</div>':''}
+      <div class="grid2">
+        <div><div class="card"><h3>문제</h3>${miniQuestions(s)}</div></div>
+        <div>
+          <div class="card"><h3>녹음 · 답변 시간</h3><div id="aud"></div><div style="margin-top:12px">${s.status==='완료'?timeBars(s):'<div class="empty">면접이 진행 중이에요.</div>'}</div></div>
+          ${s.status==='완료'?transcriptCard(s,false):''}
+          <div class="card"><h3>${esc(CK.title)}</h3><div id="form">${rubricForm('ev_',s)}</div><div style="text-align:right;margin-top:12px"><button class="btn navy" id="save">평가 보내기</button></div></div>
+          <div class="card"><h3>이 면접에 남겨진 평가</h3><div id="evs"><div class="empty">불러오는 중…</div></div></div>
+        </div>
+      </div></div>`);
+  $('#back').onclick=viewEvalList; bindRubric($('#form')); bindTranscript(s);
+  const a=await audioBlock(s); if($('#aud')) $('#aud').innerHTML=s.status==='완료'?a.html:'';
+  const up=$('#upAudio'); if(up) up.remove();
+  const loadEvs=async()=>{ const evs=await Store.listEvals({sessionId:s.id}); const box=$('#evs'); if(box) box.innerHTML=evs.length?evs.map(evalSummary).join(''):'<div class="empty">아직 없어요.</div>'; };
+  loadEvs();
+  $('#save').onclick=async()=>{ const d=readRubric($('#form')); if(rubricEmpty(d)){ toast('한 항목 이상 입력해 주세요.'); return; }
+    $('#save').disabled=true;
+    await Store.addEval({id:uid('E'),sessionId:s.id,examinee:s.name,evaluator:S.me,createdAt:new Date().toISOString(),data:JSON.stringify(d)});
+    toast(`${s.name} 님에게 평가를 보냈어요.`); $('#form').innerHTML=rubricForm('ev_',s); bindRubric($('#form')); $('#save').disabled=false; loadEvs(); };
+}
+
+/* ---------- 내 기록 ---------- */
+async function viewRecords(){
+  S.view='records';
+  mount(`<div class="topbar"><div class="topbar-in"><button class="iconbtn" id="back">←</button><span class="phase"><span class="tag" style="background:var(--mint-d)">기록</span>${esc(S.me)} 님의 면접 기록</span><span class="spacer"></span><button class="btn sm rose" id="delAll">기록 모두 삭제</button></div></div>
+    <div class="page"><div class="card" id="stat"><div class="empty">불러오는 중…</div></div><div id="lst"></div></div>`);
+  $('#back').onclick=viewLobby;
+  const {list,source}=await Store.listSessions({name:S.me}); if(!$('#lst')) return;
+  if(source==='error') toast('시트에 연결하지 못해 이 기기 기록만 보여요.');
+  const evs=await Store.listEvals({examinee:S.me}); if(!$('#lst')) return;
+  const u=usedBySlot(list);
+  $('#stat').innerHTML=`<h3>문항 사용 현황</h3><div class="bars">${SLOTS.map(k=>`<div class="bar"><span>${SLOT_LABEL[k]}</span><span class="tr"><i style="width:${u[k].size/BANK.length*100}%;background:var(--mint-d)"></i></span><span class="v">${u[k].size}/${BANK.length}</span></div>`).join('')}</div>`;
+  const done=list.filter(s=>s.status!=='취소');
+  $('#lst').innerHTML=done.length?done.map(s=>{ const n=evs.filter(e=>e.sessionId===s.id&&e.evaluator!==S.me).length;
+    return `<div class="list-item" data-id="${s.id}"><span class="nm" style="min-width:auto">${dstr(s.createdAt)}</span><span class="meta">구상형 ${s.g1}·${s.g2}·${s.g3}회 / 즉답형 ${s.j}회${s.totalSec?` · 답변 ${fmt(s.totalSec)}`:''}</span>${n?`<span class="pill ev">평가 ${n}</span>`:''}<span class="pill ${s.status==='완료'?'done':'live'}">${esc(s.status||'')}</span><button class="iconbtn del" title="이 기록 삭제" style="font-size:16px">✕</button></div>`; }).join(''):`<div class="empty">아직 기록이 없어요.</div>`;
+  document.querySelectorAll('#lst .list-item').forEach(el=>el.onclick=e=>{
+    if(e.target.closest('.del')){ e.stopPropagation();
+      ask('이 면접 기록을 지울까요?\n받은 평가와 녹음도 함께 지워지고, 이 문항들은 다시 출제될 수 있어요.','지우기',true).then(ok=>{ if(!ok) return;
+      Store.deleteSessions([el.dataset.id]).then(()=>{ toast('지웠어요.'); viewRecords(); }); }); return; }
+    viewResult(el.dataset.id,true); });
+  $('#delAll').onclick=async()=>{
+    if(!list.length){ toast('지울 기록이 없어요.'); return; }
+    if(!await ask(`'${S.me}' 이름의 면접 기록 ${list.length}개를 모두 지울까요?\n받은 평가·녹음도 함께 지워지고 되돌릴 수 없어요.`,'모두 지우기',true)) return;
+    await Store.deleteSessions(list.map(s=>s.id)); toast(`'${S.me}' 기록을 모두 지웠어요.`); viewLobby(); };
+}
+
+viewLobby();
+</script>
+</body>
+</html>
