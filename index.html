@@ -307,6 +307,22 @@ details.ck-more summary small{font-weight:500;color:var(--muted)}
 .ev-q{color:#555}
 .mk-o{color:#2f7560}.mk-s{color:#c98a1b}.mk-x{color:#b0405a}.mk-n{color:#bbb}
 
+/* ===== 지우개·대기실·평가실 한 칸 ===== */
+.memo-sheet .ruled.blank,.fit.memo-sheet .ruled.blank{background-image:none}
+.split.room2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}
+.qs-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;border:1.5px dashed #c9c2b2;color:var(--muted);font-size:15px;line-height:1.7}
+.qs-wait b{display:block;font-size:18px;color:var(--navy);margin-bottom:4px}
+@media (max-width:820px){ .split.room2{grid-template-columns:1fr !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important} }
+.erase-ring{position:absolute;z-index:6;border:1.5px solid #6b6f7a;border-radius:50%;background:rgba(255,255,255,.4);pointer-events:none;display:none}
+.esz{display:inline-flex;align-items:center}
+.esz .tool{padding:0 9px}
+.esz i{display:block;border-radius:50%;background:currentColor}
+.split.one{grid-template-columns:1fr !important;grid-template-rows:1fr !important}
+.split.wait{grid-template-columns:minmax(0,1fr) minmax(300px,420px) !important}
+.wait-side{overflow:auto;padding:22px 20px;background:var(--paper,#fff);border:1px solid var(--line)}
+.wait-h{font-size:19px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.wait-p{font-size:13.5px;line-height:1.65;color:var(--muted);margin:0 0 14px}
+@media (max-width:820px){ .split.wait{grid-template-columns:1fr !important;grid-template-rows:minmax(0,1fr) auto !important} }
 /* ===== 시안 A · 시험장 ===== */
 :root{
   --bg:#f4f1ea; --paper:#fffefa; --ink:#1b2442; --muted:#5b6275; --line:#ddd6c8;
@@ -613,7 +629,7 @@ function drawSet(sessions){
 class Ink{
   constructor(sheet){
     this.sheet=sheet; this.strokes=[]; this.undoStack=[];
-    this.tool='pen'; this.color='#111111'; this.width=2.2; this.onaction=null; this.sawPen=false; this.cur=null;
+    this.tool='pen'; this.color='#111111'; this.width=2.2; this.eraseSize=18; this.onaction=null; this.sawPen=false; this.cur=null;
     this.cv=document.createElement('canvas'); this.cv.className='ink'; sheet.appendChild(this.cv);
     this.ctx=this.cv.getContext('2d');
     this.ro=new ResizeObserver(()=>this.resize()); this.ro.observe(sheet);
@@ -636,31 +652,28 @@ class Ink{
     if(this.sawPen && e.pointerType==='touch') return;   // 펜을 쓰면 손바닥 터치는 무시
     if(e.button>0) return;
     e.preventDefault(); this.cv.setPointerCapture?.(e.pointerId);
-    if(this.tool==='eraser'){ this.cur={erase:true,removed:[]}; this.eraseAt(this.pt(e)); return; }
-    const k=this.cv.getBoundingClientRect().width/this.W||1; this.cur={tool:'pen',color:this.color,w:this.width/k/this.W,pts:[this.pt(e)]};
+    const k=this.cv.getBoundingClientRect().width/this.W||1;
+    if(this.tool==='eraser'){ this.cur={tool:'erase',color:'#000',w:this.eraseSize/k/this.W,pts:[this.pt(e)]}; this.redraw(); this.drawStroke(this.cur); return; }
+    this.cur={tool:'pen',color:this.color,w:this.width/k/this.W,pts:[this.pt(e)]};
+  }
+  ringAt(e){
+    if(this.tool!=='eraser'||e.pointerType==='touch'&&this.sawPen){ if(this.ring) this.ring.style.display='none'; return; }
+    if(!this.ring){ this.ring=document.createElement('div'); this.ring.className='erase-ring'; this.sheet.appendChild(this.ring); }
+    const r=this.cv.getBoundingClientRect(), k=r.width/this.W||1, d=this.eraseSize/k;
+    this.ring.style.cssText=`display:block;width:${d}px;height:${d}px;left:${(e.clientX-r.left)/k-d/2}px;top:${(e.clientY-r.top)/k-d/2}px`;
   }
   move(e){
+    this.ringAt(e);
     if(!this.cur) return; e.preventDefault();
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-    if(this.cur.erase){ evs.forEach(ev=>this.eraseAt(this.pt(ev))); return; }
     evs.forEach(ev=>this.cur.pts.push(this.pt(ev)));
     this.redraw(); this.drawStroke(this.cur);
   }
-  up(){
+  up(e){
+    if(e&&e.type==='pointerleave'&&this.ring) this.ring.style.display='none';
     if(!this.cur) return;
-    if(this.cur.erase){ if(this.cur.removed.length){ this.undoStack.push({type:'erase',items:this.cur.removed}); this.onaction&&this.onaction(this); } }
-    else if(this.cur.pts.length>0){ this.strokes.push(this.cur); this.undoStack.push({type:'add'}); this.onaction&&this.onaction(this); }
+    if(this.cur.pts.length>0){ this.strokes.push(this.cur); this.undoStack.push({type:'add'}); this.onaction&&this.onaction(this); }
     this.cur=null; this.redraw(); this.onchange&&this.onchange();
-  }
-  eraseAt([x,y]){
-    const rr=12/(this.cv.getBoundingClientRect().width||this.W);
-    for(let i=this.strokes.length-1;i>=0;i--){
-      const s=this.strokes[i];
-      if(s.pts.some(([px,py])=>Math.hypot(px-x,py-y)<rr+(s.w<1?s.w:s.w/600)/2)){
-        this.cur.removed.push({i,s}); this.strokes.splice(i,1);
-      }
-    }
-    this.redraw();
   }
   undo(){
     const a=this.undoStack.pop(); if(!a) return;
@@ -673,6 +686,7 @@ class Ink{
   drawStroke(s){
     const c=this.ctx, W=this.W, p=s.pts.map(([x,y])=>[x*W,y*W]), lw=s.w<1?s.w*W:s.w*W/600;
     c.save(); c.lineCap='round'; c.lineJoin='round'; c.strokeStyle=s.color; c.lineWidth=Math.max(1,lw);
+    if(s.tool==='erase'){ c.globalCompositeOperation='destination-out'; }
     if(s.tool==='hl'){ c.globalAlpha=.38; c.globalCompositeOperation='multiply'; c.lineCap='butt'; }
     c.beginPath();
     if(p.length===1){ c.arc(p[0][0],p[0][1],Math.max(1,lw)/2,0,Math.PI*2); c.fillStyle=s.color; c.fill(); c.restore(); return; }
@@ -682,7 +696,7 @@ class Ink{
   }
   redraw(){ const c=this.ctx; c.clearRect(0,0,this.cv.width,this.cv.height); this.strokes.forEach(s=>this.drawStroke(s)); }
   load(strokes){ this.strokes=(strokes||[]).slice(); this.undoStack=[]; this.redraw(); }
-  destroy(){ this.ro.disconnect(); this.cv.remove(); }
+  destroy(){ this.ro.disconnect(); this.cv.remove(); if(this.ring) this.ring.remove(); }
 }
 
 /* =========================================================
@@ -852,6 +866,7 @@ function inkToolbar(){
   return `<div class="toolbar" id="tb">
     <button class="tool on" data-t="pen"><span class="sw" style="background:#111"></span>펜</button>
     <button class="tool" data-t="eraser">⌫ 지우개</button>
+    <span class="esz hidden" id="esz"><button class="tool" data-s="8" title="작게"><i style="width:5px;height:5px"></i></button><button class="tool on" data-s="18" title="중간"><i style="width:9px;height:9px"></i></button><button class="tool" data-s="36" title="크게"><i style="width:14px;height:14px"></i></button></span>
     <span class="sep"></span>
     <button class="tool" data-a="undo">↶ 되돌리기</button>
     <button class="tool" data-a="clear">전체 지우기</button>
@@ -861,13 +876,15 @@ function bindToolbar(){
   Object.values(S.ink).forEach(k=>k.onaction=ink=>S.hist.push(ink));
   $('#tb').addEventListener('click',e=>{
     const b=e.target.closest('.tool'); if(!b) return;
+    if(b.dataset.s){ $('#esz').querySelectorAll('.tool').forEach(x=>x.classList.toggle('on',x===b)); Object.values(S.ink).forEach(k=>k.eraseSize=+b.dataset.s); return; }
     if(b.dataset.a==='undo'){ const ink=S.hist.pop(); if(ink) ink.undo(); return; }
-    if(b.dataset.a==='clear'){ ask('문제지와 구상지의 필기를 모두 지울까요?','지우기',true).then(ok=>{ if(ok) Object.values(S.ink).forEach(k=>k.clear()); }); return; }
+    if(b.dataset.a==='clear'){ ask('구상지의 필기를 모두 지울까요?','지우기',true).then(ok=>{ if(ok) Object.values(S.ink).forEach(k=>k.clear()); }); return; }
     $('#tb').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));
-    Object.values(S.ink).forEach(k=>k.tool=b.dataset.t);
+    $('#esz').classList.toggle('hidden',b.dataset.t!=='eraser');
+    Object.values(S.ink).forEach(k=>{ k.tool=b.dataset.t; if(k.ring) k.ring.style.display='none'; });
   });
 }
-const MEMO_SHEET = `<div class="ex-head"><div class="tt"><div class="s1">교직적성 심층면접</div><div class="s2">구상지</div></div></div><div class="ruled"></div>`;
+const MEMO_SHEET = `<div class="ex-head"><div class="tt"><div class="s1">교직적성 심층면접</div><div class="s2">구상지</div></div></div><div class="ruled blank"></div>`;
 
 /* ---------- 한 장 화면 맞춤 ---------- */
 // 시트를 설계 크기(DW×DH)로 고정해 두고 글자 크기를 맞춘 뒤, 화면 칸에 맞게 통째로 확대·축소
@@ -900,7 +917,7 @@ function viewPrep(){
       <span class="phase"><span class="tag">구상실</span></span><span class="who">${esc(s.name)}</span>
       <span class="spacer"></span>${inkToolbar()}<span class="spacer"></span>
       <div class="timer" id="tm">${fmt(st.prepMin*60)}<small>구상 시간</small></div>
-      <button class="btn navy" id="toRoom">평가실 입실 →</button>
+      <button class="btn navy" id="toRoom">구상 마치기 →</button>
     </div></div>
     <div class="split">
       <div class="pane" id="paneL">${sheetEl('paper',paperHTML(s))}</div>
@@ -920,7 +937,7 @@ function viewPrep(){
     lay.pF=fitFont(paper,lay.pW,lay.pH); fitFont(memo,lay.mW,lay.mH,15);
     S.layout=lay; addFit(L,paper,lay.pW,lay.pH); addFit(R,memo,lay.mW,lay.mH);
     paper.style.visibility='';
-    S.ink.paper=new Ink(paper); S.ink.memo=new Ink(memo); bindToolbar();
+    paper.classList.add('locked'); S.ink.memo=new Ink(memo); bindToolbar();
   });
   $('#cancelExam').onclick=async()=>{ if(!await ask('이번 출제를 취소하고 나갈까요?\n(뽑힌 문항은 본 것으로 기록돼요)','나가기')) return; s.status='취소'; await Store.saveSession(s); viewLobby(); };
   $('#startPrep').onclick=()=>{
@@ -931,16 +948,50 @@ function viewPrep(){
       if(left>=0){ tm.innerHTML=`${fmt(left)}<small>구상 시간</small>`; tm.className='timer'+(left<=60?' warn':''); if(left<=60&&!warned){ warned=true; beep(880,.15,2); } }
       else { tm.innerHTML=`+${fmt(-left)}<small>구상 시간 초과</small>`; tm.className='timer over';
         if(!ended){ ended=true; beep(520,.35,3); Object.values(S.ink).forEach(k=>k.sheet.classList.add('locked'));
-          const v=document.createElement('div'); v.className='veil'; v.innerHTML=`<div class="veil-card" style="text-align:center"><div class="big">⏰</div><h2>구상 시간이 끝났어요</h2><p>실제 시험에서는 펜을 내려놓아야 해요.</p><div class="row" style="justify-content:center"><button class="btn" id="unlock">필기 조금 더 하기</button><button class="btn navy" id="goRoom2">평가실 입실 →</button></div></div>`;
+          const v=document.createElement('div'); v.className='veil'; v.innerHTML=`<div class="veil-card" style="text-align:center"><div class="big">⏰</div><h2>구상 시간이 끝났어요</h2><p>실제 시험에서는 펜을 내려놓아야 해요.</p><div class="row" style="justify-content:center"><button class="btn" id="unlock">필기 조금 더 하기</button><button class="btn navy" id="goRoom2">구상 마치기 →</button></div></div>`;
           document.body.appendChild(v); $('#unlock',v).onclick=()=>{ v.remove(); Object.values(S.ink).forEach(k=>k.sheet.classList.remove('locked')); }; $('#goRoom2',v).onclick=()=>{ v.remove(); $('#toRoom').click(); }; } } };
     tick(); S.timers.push(setInterval(tick,250));
   };
   $('#toRoom').onclick=async()=>{
-    if(!S.ink.paper) return;
-    S.notes={paper:S.ink.paper.strokes.slice(),memo:S.ink.memo.strokes.slice(),layout:S.layout};
+    if(!S.ink.memo) return;
+    S.notes={paper:[],memo:S.ink.memo.strokes.slice(),layout:S.layout};
     IDB.put('notes',s.id,S.notes);
-    s.status='면접 중'; Store.saveSession(s); viewRoom();
+    s.status='대기'; Store.saveSession(s); viewWait();
   };
+}
+
+/* ---------- 대기실: 내 면접 시작 / 피드백할 사람 고르기 ---------- */
+function viewWait(){
+  S.view='wait'; const s=S.session;
+  const lay=(S.notes&&S.notes.layout)||defaultLayout();
+  mount(`<div class="shell"><div class="topbar"><div class="topbar-in">
+      <span class="phase"><span class="tag">대기실</span></span><span class="who">${esc(s.name)}</span>
+      <span class="spacer"></span>
+      <button class="btn navy" id="goMine">내 면접 시작 →</button>
+    </div></div>
+    <div class="split wait">
+      <div class="pane" id="paneC">${sheetEl('memo',MEMO_SHEET,'memo-sheet locked')}</div>
+      <div class="wait-side">
+        <div class="wait-h">피드백할 사람 고르기</div>
+        <p class="wait-p">면접을 보고 있는 스터디원을 고르면 평가표가 열려요. 평가를 보내면 이 화면으로 돌아와요.<br>내 차례가 되면 위의 <b>내 면접 시작</b>을 눌러 주세요.</p>
+        <div id="wl"><div class="empty">불러오는 중…</div></div>
+        <button class="btn sm" id="wRef" style="margin-top:10px">↻ 새로고침</button>
+      </div>
+    </div></div>`);
+  const C=$('#paneC'), memo=$('#memo');
+  fitFont(memo,lay.mW,lay.mH,15); addFit(C,memo,lay.mW,lay.mH);
+  S.ink.memo=new Ink(memo); S.ink.memo.load(S.notes.memo);
+  $('#goMine').onclick=()=>{ s.status='면접 중'; Store.saveSession(s); viewRoom(); };
+  const load=async()=>{
+    const box=$('#wl'); if(!box) return;
+    if(!Store.online){ box.innerHTML='<div class="empty">구글 시트에 연결해야 다른 스터디원이 보여요.</div>'; return; }
+    const {list}=await Store.listSessions({limit:60}); if(!$('#wl')) return;
+    const since=Date.now()-6*3600e3;
+    const live=list.filter(x=>x.name!==S.me && ['구상 중','대기','면접 중'].includes(x.status) && new Date(x.createdAt).getTime()>since);
+    box.innerHTML=live.length?live.map(x=>`<div class="list-item" data-id="${x.id}"><span class="nm">${esc(x.name)}</span><span class="meta">${dstr(x.createdAt)}</span><span class="pill live">${esc(x.status)}</span></div>`).join(''):'<div class="empty">지금 면접 중인 스터디원이 없어요.</div>';
+    box.querySelectorAll('.list-item').forEach(el=>el.onclick=()=>viewEvalDetail(live.find(x=>x.id===el.dataset.id),viewWait));
+  };
+  load(); $('#wRef').onclick=load; if(Store.online) S.poll=setInterval(load,10000);
 }
 
 /* ---------- 녹음 ---------- */
@@ -1016,13 +1067,11 @@ function viewRoom(){
   mount(`<div class="shell"><div class="topbar"><div class="topbar-in">
       <span class="phase"><span class="tag" style="background:var(--rose-d)">평가실</span></span><span class="who">${esc(s.name)}</span>
       <span class="spacer"></span>
-      <div class="seg"><button class="tab on" data-p="paper">문제지</button><button class="tab" data-p="qs" id="qsTab" disabled>즉답형 질문지</button></div>
-      <span class="spacer"></span>
       <div class="timer" id="tm">${fmt(st.ansMin*60)}<small>면접 시간</small></div>
     </div></div>
-    <div class="split">
-      <div class="pane" id="paneL">${sheetEl('paper',paperHTML(s),'locked')}${sheetEl('qs',qsheetHTML(s),'qsheet hidden')}</div>
-      <div class="pane" id="paneR">${sheetEl('memo',MEMO_SHEET,'memo-sheet locked')}</div>
+    <div class="split room2">
+      <div class="pane" id="paneC">${sheetEl('memo',MEMO_SHEET,'memo-sheet locked')}</div>
+      <div class="pane" id="paneQ">${sheetEl('qs',qsheetHTML(s),'qsheet hidden')}<div class="qs-wait" id="qsWait"><div><b>즉답형 질문지</b>구상형 3번이 끝나면 여기에 펼쳐져요.</div></div></div>
     </div>
     <div class="dock"><div class="dock-in">
       <span class="rec off" id="rec"><span class="r"></span><span id="recT">녹음 대기</span><span class="meter" id="meter"><i></i></span></span>
@@ -1037,14 +1086,12 @@ function viewRoom(){
       <p>문항이 바뀔 때마다 <b>다음 문항</b>을 누르면 문항별 시간이 기록돼요.<br>구상형 3번 다음에 즉답형 질문지가 펼쳐져요.</p>
       ${IOS?`<p style="font-size:13px">아이폰·아이패드는 녹음과 받아쓰기를 동시에 하면 녹음이 끊길 수 있어 <b>녹음만</b> 해요.</p>`:SR?`<label class="checks" style="justify-content:center;display:flex;margin-top:10px"><label><input type="checkbox" id="useDict" checked>답변을 글로 받아쓰기</label></label>`:`<p style="font-size:13px">이 브라우저는 받아쓰기를 지원하지 않아 녹음만 돼요. (크롬에서 열면 받아쓰기도 돼요)</p>`}
       <div class="row" style="justify-content:center"><button class="btn" id="noRec">녹음 없이 시작</button><button class="btn navy" id="withRec">녹음하며 시작</button></div></div></div>`);
-  const L=$('#paneL'), R=$('#paneR'), paper=$('#paper'), qs=$('#qs'), memo=$('#memo');
-  fitFont(paper,lay.pW,lay.pH,lay.pF||0); fitFont(memo,lay.mW,lay.mH,15);
+  const C=$('#paneC'), qs=$('#qs'), memo=$('#memo');
+  fitFont(memo,lay.mW,lay.mH,15);
   qs.classList.remove('hidden'); fitFont(qs,lay.pW,lay.pH,0); qs.classList.add('hidden');
-  addFit(L,paper,lay.pW,lay.pH); addFit(L,qs,lay.pW,lay.pH); addFit(R,memo,lay.mW,lay.mH);
-  S.ink.paper=new Ink(paper); S.ink.paper.load(S.notes.paper);
+  addFit(C,memo,lay.mW,lay.mH); addFit($('#paneQ'),qs,lay.pW,lay.pH);
   S.ink.memo=new Ink(memo); S.ink.memo.load(S.notes.memo);
-  const show=p=>{ document.querySelectorAll('.seg .tab').forEach(x=>x.classList.toggle('on',x.dataset.p===p)); paper.classList.toggle('hidden',p!=='paper'); qs.classList.toggle('hidden',p!=='qs'); };
-  document.querySelectorAll('.seg .tab').forEach(t=>t.onclick=()=>{ if(!t.disabled) show(t.dataset.p); });
+  const showQs=()=>{ qs.classList.remove('hidden'); const w=$('#qsWait'); if(w) w.remove(); placeAll(); };
   let seg=0, segStart=0, t0=0, running=false; const ans=[0,0,0,0];
   const paint=()=>{ document.querySelectorAll('.step').forEach((el,i)=>{ el.classList.toggle('cur',i===seg&&running); el.classList.toggle('done',i<seg); }); $('#next').disabled=!running||seg>=3; };
   const begin=async(withRec)=>{
@@ -1067,7 +1114,7 @@ function viewRoom(){
   $('#withRec').onclick=()=>begin(true);
   $('#noRec').onclick=()=>begin(false);
   $('#next').onclick=()=>{ if(!running||seg>=3) return; const now=Date.now(); ans[seg]=(now-segStart)/1000; seg++; segStart=now; paint();
-    if(seg===3){ $('#qsTab').disabled=false; show('qs'); toast('즉답형 질문지를 펼쳤어요.'); } };
+    if(seg===3){ showQs(); toast('즉답형 질문지를 펼쳤어요.'); } };
   $('#finish').onclick=async()=>{
     if(!running){ return; }
     if(seg<3 && !await ask('아직 즉답형까지 가지 않았어요. 그래도 종료할까요?','종료')) return;
@@ -1217,7 +1264,7 @@ async function viewEvalList(){
   };
   load(); $('#refresh').onclick=load; if(Store.online) S.poll=setInterval(load,15000);
 }
-async function viewEvalDetail(s){
+async function viewEvalDetail(s,backTo){
   S.view='evalDetail';
   mount(`<div class="topbar"><div class="topbar-in"><button class="iconbtn" id="back">←</button><span class="phase">${esc(s.name)} 님 평가</span><span class="who">${dstr(s.createdAt)} · 평가자 ${esc(S.me)}</span><span class="spacer"></span></div></div>
     <div class="page">
@@ -1231,7 +1278,7 @@ async function viewEvalDetail(s){
           <div class="card"><h3>이 면접에 남겨진 평가</h3><div id="evs"><div class="empty">불러오는 중…</div></div></div>
         </div>
       </div></div>`);
-  $('#back').onclick=viewEvalList; bindRubric($('#form')); bindTranscript(s);
+  $('#back').onclick=backTo||viewEvalList; bindRubric($('#form')); bindTranscript(s);
   const a=await audioBlock(s); if($('#aud')) $('#aud').innerHTML=s.status==='완료'?a.html:'';
   const up=$('#upAudio'); if(up) up.remove();
   const loadEvs=async()=>{ const evs=await Store.listEvals({sessionId:s.id}); const box=$('#evs'); if(box) box.innerHTML=evs.length?evs.map(evalSummary).join(''):'<div class="empty">아직 없어요.</div>'; };
@@ -1239,7 +1286,7 @@ async function viewEvalDetail(s){
   $('#save').onclick=async()=>{ const d=readRubric($('#form')); if(rubricEmpty(d)){ toast('한 항목 이상 입력해 주세요.'); return; }
     $('#save').disabled=true;
     await Store.addEval({id:uid('E'),sessionId:s.id,examinee:s.name,evaluator:S.me,createdAt:new Date().toISOString(),data:JSON.stringify(d)});
-    toast(`${s.name} 님에게 평가를 보냈어요.`); $('#form').innerHTML=rubricForm('ev_',s); bindRubric($('#form')); $('#save').disabled=false; loadEvs(); };
+    toast(`${s.name} 님에게 평가를 보냈어요.`); if(backTo){ backTo(); return; } $('#form').innerHTML=rubricForm('ev_',s); bindRubric($('#form')); $('#save').disabled=false; loadEvs(); };
 }
 
 /* ---------- 내 기록 ---------- */
