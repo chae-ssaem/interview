@@ -350,6 +350,12 @@ details.ck-more summary small{font-weight:500;color:var(--muted)}
 .learn-item:last-child{border-bottom:0}
 .learn-h{font-size:12.5px;color:var(--muted);margin-bottom:2px}
 .learn-h b{color:var(--navy)}
+.adm{width:100%;border-collapse:collapse;font-size:14px}
+.adm th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+.adm td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.adm td small{color:var(--muted)}
+.adm input[type=checkbox]{width:18px;height:18px}
+.adm-foot{display:flex;justify-content:flex-end;margin-top:14px}
 /* ===== 지우개·대기실·평가실 한 칸 ===== */
 .memo-sheet .ruled.blank,.fit.memo-sheet .ruled.blank{background-image:none}
 .split.room2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}
@@ -538,6 +544,13 @@ function ask(msg,okLabel='확인',danger=false){
     v.addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b) return; v.remove(); res(b.dataset.r==='1'); });
     document.body.appendChild(v); v.querySelector('[data-r="1"]').focus();
   });
+}
+function askInput(title,msg){
+  return new Promise(res=>{ const v=document.createElement('div'); v.className='veil';
+    v.innerHTML=`<div class="veil-card" style="max-width:380px"><h2>${esc(title)}</h2><p>${esc(msg)}</p><input id="aiIn" type="password" inputmode="numeric" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:18px;padding:10px 12px;border:1px solid var(--line)"><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="aiNo">취소</button><button class="btn navy" id="aiOk">확인</button></div></div>`;
+    document.body.appendChild(v); const i=$('#aiIn',v); setTimeout(()=>i.focus(),50);
+    const done=x=>{ v.remove(); res(x); };
+    $('#aiNo',v).onclick=()=>done(''); $('#aiOk',v).onclick=()=>done(i.value.trim()); i.onkeydown=e=>{ if(e.key==='Enter') done(i.value.trim()); }; });
 }
 function toast(msg,ms=2600){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
 function settings(){ return Object.assign({},DEFAULTS,lsGet('iv.settings',{})); }
@@ -873,7 +886,6 @@ function openSettings(){
   v.innerHTML=`<div class="veil-card"><h2>설정</h2>
     <div class="set-row"><label>구글 앱스 스크립트 웹 앱 URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(st.url)}">
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" id="sTest">연결 테스트</button><span id="sMsg" style="font-size:13px;color:var(--muted);align-self:center"></span></div></div>
-    <div class="set-row"><label>마이크 테스트</label><button class="btn sm" id="sMic">🎙 3초 녹음해 보기</button><div id="sMicOut" style="font-size:13px;color:var(--muted);margin-top:6px;line-height:1.55"></div></div>
     <div class="set-row"><div class="two"><div><label>구상 시간(분)</label><input id="sPrep" type="number" min="1" max="60" value="${st.prepMin}"></div><div><label>면접 시간(분)</label><input id="sAns" type="number" min="1" max="60" value="${st.ansMin}"></div></div></div>
     <details class="help"><summary>구글 시트 연결 방법</summary><ol>
       <li>구글 시트를 새로 만들고 <b>확장 프로그램 → Apps Script</b>를 엽니다.</li>
@@ -882,10 +894,14 @@ function openSettings(){
       <li><b>배포 → 새 배포 → 유형: 웹 앱</b>, 실행: <b>나</b>, 액세스: <b>모든 사용자</b>로 배포합니다.</li>
       <li>나온 웹 앱 URL(…/exec)을 위 칸에 붙여넣고, 스터디원에게도 같은 URL을 알려 주세요.</li></ol>
       URL을 비워 두면 이 기기 안에만 저장돼요(한 기기로 돌려 쓰는 방식).<br>비밀번호를 잊었다면 시트의 <b>users</b> 탭에서 그 이름 줄을 지우고 새로 등록하면 돼요.</details>
+    <div class="set-row"><button class="btn sm" id="sAdmin">관리자</button></div>
     <div class="row"><button class="btn ghost" id="sCancel">닫기</button><button class="btn navy" id="sSave">저장</button></div></div>`;
   document.body.appendChild(v);
   $('#sCancel',v).onclick=()=>v.remove();
-  $('#sMic',v).onclick=()=>micTest($('#sMic',v),$('#sMicOut',v));
+  $('#sAdmin',v).onclick=async()=>{ if(!Store.online){ toast('구글 시트에 연결해야 관리자 기능을 쓸 수 있어요.'); return; }
+    const pin=await askInput('관리자 비밀번호','Code.gs에 적은 관리자 비밀번호를 입력해 주세요.'); if(!pin) return;
+    try{ await Store.remote('adminCheck',{admin:pin}); }catch(e){ toast(/admin|server/.test(e.message)?'관리자 비밀번호가 맞지 않아요. (Code.gs의 ADMIN_PIN을 확인하고 다시 배포했는지 봐 주세요)':'연결하지 못했어요.',5000); return; }
+    v.remove(); viewAdmin(pin); };
   $('#sTest',v).onclick=async()=>{ const url=$('#sUrl',v).value.trim(); const msg=$('#sMsg',v); msg.textContent='확인 중…';
     try{ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ping'})}); const j=await r.json(); msg.textContent=j.ok?'✓ 연결됐어요':'✕ '+(j.error||'응답 오류'); }
     catch(e){ msg.textContent='✕ 연결할 수 없어요. URL과 배포 설정(모든 사용자)을 확인해 주세요.'; } };
@@ -1104,47 +1120,36 @@ function viewRoom(){
     </div></div>
     <div class="split one">
       <div class="pane" id="paneQ">
-        <div class="room-big" id="big"><div><div class="rb-t" id="bigT">${fmt(st.ansMin*60)}</div><div class="rb-s">구상형 1~3번 답변</div><div class="rb-h">구상형 3번까지 답했으면 아래 <b>즉답형 질문지</b>를 눌러 주세요.</div></div></div>
+        <div class="room-big" id="big"><div><div class="rb-t" id="bigT">${fmt(st.ansMin*60)}</div><div class="rb-s">구상형 1~3번 답변</div></div></div>
         ${sheetEl('qs',qsheetHTML(s),'qsheet hidden')}
       </div>
     </div>
     <div class="dock"><div class="dock-in">
-      <span class="rec off" id="rec"><span class="r"></span><span id="recT">녹음 대기</span><span class="meter" id="meter"><i></i></span></span>
-      <span class="rec off hidden" id="dict" style="color:var(--lav-d)"><span id="dictT">받아쓰기</span></span>
       <span class="spacer"></span>
       <button class="btn lav" id="toJ">즉답형 질문지 →</button>
       <button class="btn rose" id="finish">이상입니다 (종료)</button>
     </div></div></div>
     <div class="veil" id="ready"><div class="veil-card" style="text-align:center">
       <div class="big">🎙</div><h2>평가실 입실</h2>
-      <p>시작을 누르면 면접 시간이 흘러가요. 문항별 시간은 피드백하는 스터디원이 다음 문항으로 넘길 때 기록돼요.<br>구상형 3번까지 답한 뒤 <b>즉답형 질문지</b>를 눌러 주세요.</p>
-      ${IOS?`<p style="font-size:13px">아이폰·아이패드는 녹음과 받아쓰기를 동시에 하면 녹음이 끊길 수 있어 <b>녹음만</b> 해요.</p>`:SR?`<label class="checks" style="justify-content:center;display:flex;margin-top:10px"><label><input type="checkbox" id="useDict" checked>답변을 글로 받아쓰기</label></label>`:`<p style="font-size:13px">이 브라우저는 받아쓰기를 지원하지 않아 녹음만 돼요. (크롬에서 열면 받아쓰기도 돼요)</p>`}
-      <div class="row" style="justify-content:center"><button class="btn" id="noRec">녹음 없이 시작</button><button class="btn navy" id="withRec">녹음하며 시작</button></div></div></div>`);
+      <p>시작을 누르면 면접 시간이 흘러가요.</p>
+      <div class="row" style="justify-content:center"><button class="btn navy" id="begin">면접 시작</button></div></div></div>`);
   const P=$('#paneQ'), qs=$('#qs');
   qs.classList.remove('hidden'); fitFont(qs,lay.pW,lay.pH,0); qs.classList.add('hidden');
   let seg=0, jStart=0, t0=0, running=false;
   const paint=()=>{ $('#toJ').disabled=!running||seg===3; };
-  const begin=async(withRec)=>{
-    if(withRec){ const pb=micProblem(); if(pb){ S.rec=null; toast(pb+' 이번엔 녹음 없이 진행해요.',6000); } else { try{ S.rec=await startRecorder(); $('#rec').classList.remove('off'); }catch(e){ S.rec=null; toast(micErrorText(e)+' 이번엔 녹음 없이 진행해요.',6000); } } }
-    const wantDict=SR&&!IOS&&$('#useDict')&&$('#useDict').checked;
+  const begin=()=>{
     $('#ready').remove(); beep(660,.15);
     running=true; t0=Date.now(); paint();
     s.status='면접 중'; Store.saveSession(s);
-    if(wantDict){ const d=$('#dict'); d.classList.remove('hidden','off');
-      S.dict=startDictation(()=>seg,(tx,st)=>{ const el=$('#dictT'); if(!el) return;
-        if(st.dead){ el.textContent='받아쓰기 안 됨'; d.classList.add('off'); if(!st.warned){ st.warned=true; toast('이 기기에서는 받아쓰기가 멈췄어요. 녹음은 계속돼요.',4000); } return; }
-        const n=tx.join(' ').replace(/\s+/g,'').length; el.textContent=`받아쓰기 ${n}자`; }); }
     const total=st.ansMin*60; let warned=false, ended=false;
     const tick=()=>{ const now=Date.now(), el=(now-t0)/1000, left=total-el, tm=$('#tm'), bt=$('#bigT'); if(!tm) return;
       const txt=left>=0?fmt(left):'+'+fmt(-left);
       if(left>=0){ tm.innerHTML=`${txt}<small>면접 시간</small>`; tm.className='timer'+(left<=60?' warn':''); if(left<=60&&!warned){ warned=true; beep(880,.15,2); } }
       else { tm.innerHTML=`${txt}<small>시간 초과</small>`; tm.className='timer over'; if(!ended){ ended=true; beep(520,.35,3); toast('면접 시간이 끝났어요. 마무리하고 "이상입니다"를 눌러 주세요.',4000); } }
-      if(bt){ bt.textContent=txt; bt.className='rb-t'+(left<0?' over':left<=60?' warn':''); }
-      const rt=$('#recT'); if(rt&&S.rec) rt.textContent='녹음 '+fmt(el); };
+      if(bt){ bt.textContent=txt; bt.className='rb-t'+(left<0?' over':left<=60?' warn':''); } };
     tick(); S.timers.push(setInterval(tick,250));
   };
-  $('#withRec').onclick=()=>begin(true);
-  $('#noRec').onclick=()=>begin(false);
+  $('#begin').onclick=begin;
   $('#toJ').onclick=()=>{ if(!running||seg===3) return; seg=3; jStart=Date.now(); paint();
     const b=$('#big'); if(b) b.remove(); qs.classList.remove('hidden'); addFit(P,qs,lay.pW,lay.pH); };
   $('#finish').onclick=async()=>{
@@ -1153,9 +1158,7 @@ function viewRoom(){
     const now=Date.now(); running=false; clearTimers();
     const totalSec=Math.round((now-t0)/1000), jSec=seg===3?Math.round((now-jStart)/1000):0;
     s.ans=[totalSec-jSec,0,0,jSec]; s.totalSec=totalSec; s.status='완료';
-    if(S.dict){ s.transcript=await S.dict.stop(); S.dict=null; }
-    let blob=null; if(S.rec){ blob=await S.rec.stop(); S.rec=null; if(blob.size>1500) await IDB.put('audio',s.id,blob); else { blob=null; toast('녹음 파일이 비어 있어요. 설정의 "마이크 테스트"로 확인해 주세요.',5000); } }
-    S.lastBlob=blob; await Store.saveSession(s); beep(740,.12,2);
+    await Store.saveSession(s); beep(740,.12,2);
     viewResult(s.id);
   };
   paint();
@@ -1213,7 +1216,7 @@ function feedbackForm(box,s,opt={}){
         <div class="fb-items">${L.map((l,n)=>`<div class="fb-row"><span class="fb-l">${esc(l)}</span><div class="marks" data-n="${n}">${MARKS.map(([v,lb])=>`<button type="button" data-v="${v}" class="mk-${v}${st.m[n]===v?' on':''}">${lb}</button>`).join('')}</div></div>`).join('')}</div>
         <div class="fb-tx"><label><span>잘한 점</span><textarea data-f="good" rows="3">${esc(st.good)}</textarea></label><label><span>개선할 점</span><textarea data-f="bad" rows="3">${esc(st.bad)}</textarea></label></div>
       </div>
-      ${cur===3&&!opt.self?`<div class="card fb-learn"><h3>${esc(s.name)} 님에게 배울 점</h3><textarea data-learn rows="3" placeholder="따라 하고 싶은 표현, 답변 구조, 태도 등">${esc(d.learn||'')}</textarea><div class="fb-learn-n">내 기록에도 함께 남아요.</div></div>`:''}
+      ${cur===3&&!opt.self?`<div class="card fb-learn"><h3>${esc(s.name)} 님에게 배울 점</h3><textarea data-learn rows="3" placeholder="따라 하고 싶은 표현, 답변 구조, 태도 등">${esc(d.learn||'')}</textarea><div class="fb-learn-n">${esc(s.name)} 님에게는 보이지 않고 내 기록에만 남아요.</div></div>`:''}
       <div class="fb-nav"><button type="button" class="btn" id="fbPrev"${cur===0?' disabled':''}>← 이전</button><span class="spacer"></span>${cur<3?`<button type="button" class="btn navy" id="fbNext">다음: ${SLOT_LABEL[SLOTS[cur+1]]} →</button>`:`<button type="button" class="btn navy" id="fbSend">${opt.sendLabel||'피드백 보내기'}</button>`}</div>`;
     const sc=()=>{ const T=fbScore(d), v=T.per[k]; $('#fbSc',box).textContent=v==null?`– / 10점`:`${v} / 10점`; };
     sc();
@@ -1243,7 +1246,7 @@ function evalSummaryV2(ev,d){
       <div class="ev-chips">${L.map((l,n)=>`<span class="ev-chip"><b class="mk-${m[n]||'n'}">${m[n]?MK[m[n]]:'·'}</b>${esc(l)}</span>`).join('')}</div>
       ${(q.good||'').trim()?`<div class="ev-gb"><b>잘한 점</b>${esc(q.good.trim()).replace(/\n/g,'<br>')}</div>`:''}
       ${(q.bad||'').trim()?`<div class="ev-gb bad"><b>개선할 점</b>${esc(q.bad.trim()).replace(/\n/g,'<br>')}</div>`:''}</div>`; }).join('');
-  const learn=(d.learn||'').trim()?`<div class="ev-sec"><div class="ev-st">배울 점</div><div class="ev-gb learn">${esc(d.learn.trim()).replace(/\n/g,'<br>')}</div></div>`:'';
+  const learn=(d.learn||'').trim()&&ev.evaluator===S.me?`<div class="ev-sec"><div class="ev-st">배울 점 <span>나만 봐요</span></div><div class="ev-gb learn">${esc(d.learn.trim()).replace(/\n/g,'<br>')}</div></div>`:'';
   return `<div class="ev"><div class="h">${esc(ev.evaluator)}${ev.evaluator===ev.examinee?' (자기 평가)':''}<span>${T.total!=null?`예상 점수 <b class="ev-tot">${T.total}/${T.max}</b> · `:''}${dstr(ev.createdAt)}</span></div><div class="r">${secs}${learn}</div></div>`;
 }
 // 내가 다른 사람에게 적은 배울 점
@@ -1260,9 +1263,9 @@ function timeBars(s,evs){
   if(b&&b.n>=1){
     const L=b.laps, v=[lapDur(L,0),lapDur(L,1),lapDur(L,2),null];
     if(L[2]!=null) v[3]=s.totalSec?Math.max(0,s.totalSec-L[2]):lapDur(L,3);
-    rows=SLOTS.map((k,i)=>[SLOT_LABEL[k],v[i]]); note=`${esc(b.by)} 님이 넘긴 시간 기준`;
+    rows=SLOTS.map((k,i)=>[SLOT_LABEL[k],v[i]]);
   } else if(old) rows=SLOTS.map((k,i)=>[SLOT_LABEL[k],ans[i]]);
-  else { rows=[['구상형 1~3번',ans[0]||null],['즉답형',ans[3]||null]]; note='피드백이 오면 구상형 문항별 시간이 나타나요'; }
+  else rows=[['구상형 1~3번',ans[0]||null],['즉답형',ans[3]||null]];
   const target=st.ansMin*60/4, mx=Math.max(target*1.6,...rows.map(r=>r[1]||0));
   return `<div class="bars">${rows.map(([lab,v])=>{ const tg=lab==='구상형 1~3번'?target*3:target; return `<div class="bar"><span>${lab}</span><span class="tr"><i class="${v>tg*1.15?'over':''}" style="width:${(v||0)/Math.max(mx,tg*1.3)*100}%"></i><span class="mark" style="left:${tg/Math.max(mx,tg*1.3)*100}%"></span></span><span class="v">${v==null?'–':fmt(v)}</span></div>`; }).join('')}</div>
     <div style="font-size:12.5px;color:var(--muted);margin-top:8px">세로선 = 균등 배분 기준(${fmt(target)}) · 총 ${fmt(s.totalSec||0)} / 구상 ${fmt(s.prepSec||0)}${note?` · ${note}`:''}</div>`;
@@ -1335,12 +1338,8 @@ async function viewResult(sessionId,fromRecords){
   const s=list.find(x=>x.id===sessionId)||S.session; if(!s){ viewRecords(); return; }
   mount(`<div class="topbar"><div class="topbar-in"><button class="iconbtn" id="back">←</button><span class="phase">${fromRecords?'면접 기록':'면접 완료'}</span><span class="who">${esc(s.name)} · ${dstr(s.createdAt)}</span><span class="spacer"></span><button class="btn sm" id="home">처음으로</button></div></div>
     <div class="page">
-      ${fromRecords?'':`<h2>수고했어요!</h2><p class="lead">녹음을 다시 들어 보고, 스터디원 평가를 기다려 보세요. 평가가 들어오면 아래에 자동으로 나타나요.</p>`}
-      <div class="grid2">
-        <div class="card"><h3>문항별 답변 시간</h3><div id="tbars">${timeBars(s,[])}</div></div>
-        <div class="card"><h3>녹음</h3><div id="aud"><div class="empty">불러오는 중…</div></div></div>
-      </div>
-      ${transcriptCard(s,s.name===S.me)}
+      ${fromRecords?'':`<h2>수고했어요!</h2><p class="lead">스터디원 평가가 들어오면 아래에 자동으로 나타나요.</p>`}
+      <div class="card"><h3>문항별 답변 시간</h3><div id="tbars">${timeBars(s,[])}</div></div>
       <div class="card"><h3>받은 평가 <button class="btn ghost sm" id="refresh">↻ 새로고침</button></h3><div id="evs"><div class="empty">불러오는 중…</div></div>
         <div style="margin-top:12px"><button class="btn sm lav" id="selfEv">자기 평가 남기기</button></div><div id="selfBox"></div></div>
       ${s.name===S.me?`<div class="card"><h3>이날 스터디원에게 배운 점</h3><div id="learn"><div class="empty">불러오는 중…</div></div></div>`:''}
@@ -1358,8 +1357,6 @@ async function viewResult(sessionId,fromRecords){
   S.ink.paper=new Ink($('#paper')); S.ink.paper.load(notes.paper||[]); S.ink.memo=new Ink($('#memo')); S.ink.memo.load(notes.memo||[]);
   if((notes.memo||[]).length) $('#memoTab').classList.remove('hidden');
   document.querySelectorAll('.card .tab').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.card .tab').forEach(x=>x.classList.toggle('on',x===t)); showR(t.dataset.p); });
-  const a=await audioBlock(s); if(!$('#aud')) return; $('#aud').innerHTML=a.html;
-  const up=$('#upAudio'); if(up) up.onclick=async()=>{ up.disabled=true; up.textContent='올리는 중…'; try{ const url=await Store.uploadAudio(s.id,a.blob,`면접_${s.name}_${s.createdAt.slice(0,16).replace(/[:T]/g,'-')}`); s.audioUrl=url; Store.putLocalSession({id:s.id,audioUrl:url}); toast('드라이브에 올렸어요. 스터디원 평가 화면에서 들을 수 있어요.'); viewResult(s.id,fromRecords); }catch(e){ up.disabled=false; up.textContent='다시 시도'; toast('업로드에 실패했어요. 앱스 스크립트 권한(드라이브)을 확인해 주세요.'); } };
   const loadEvs=async()=>{ const evs=await Store.listEvals({sessionId:s.id}); const box=$('#evs'); if(!box) return;
     box.innerHTML=evs.length?evs.map(evalSummary).join(''):`<div class="empty">아직 받은 평가가 없어요.</div>`; const tb=$('#tbars'); if(tb) tb.innerHTML=timeBars(s,evs); };
   loadEvs(); $('#refresh').onclick=loadEvs; if(Store.online) S.poll=setInterval(loadEvs,15000);
@@ -1398,7 +1395,7 @@ async function viewEvalDetail(s,backTo){
       ${live?`<div class="timer" id="etm">${fmt(st.ansMin*60)}<small>면접 시작 전</small></div>`:''}</div></div>
     <div class="page fb-page">
       ${s.name===S.me?'<div class="notice">내 면접이에요. 여기서 남기면 자기 평가로 저장돼요.</div>':''}
-      ${live?'':`<div class="card"><h3>녹음 · 답변 시간</h3><div id="aud"></div><div style="margin-top:12px" id="tbars"></div></div>${transcriptCard(s,false)}`}
+      ${live?'':`<div class="card"><h3>답변 시간</h3><div id="tbars"></div></div>`}
       <div id="fb"></div>
       <div class="card"><h3>이 면접에 남겨진 평가</h3><div id="evs"><div class="empty">불러오는 중…</div></div></div>
     </div>`);
@@ -1411,7 +1408,7 @@ async function viewEvalDetail(s,backTo){
   const loadEvs=async()=>{ const evs=await Store.listEvals({sessionId:s.id}); const box=$('#evs'); if(box) box.innerHTML=evs.length?evs.map(evalSummary).join(''):'<div class="empty">아직 없어요.</div>';
     const tb=$('#tbars'); if(tb) tb.innerHTML=timeBars(s,evs); };
   loadEvs();
-  if(!live){ const a=await audioBlock(s); if($('#aud')) $('#aud').innerHTML=a.html; const up=$('#upAudio'); if(up) up.remove(); return; }
+  if(!live) return;
   const sync=async()=>{
     if(!Store.online) return;
     const {list}=await Store.listSessions({limit:60}); const x=list.find(y=>y.id===s.id); if(!x||!$('#etm')) return;
@@ -1424,6 +1421,36 @@ async function viewEvalDetail(s,backTo){
     else { const left=st.ansMin*60-e; tm.innerHTML=`${left>=0?fmt(left):'+'+fmt(-left)}<small>${endSec!=null?'면접 끝':left>=0?'면접 시간':'시간 초과'}</small>`; tm.className='timer'+(left<0?' over':left<=60?' warn':''); }
     form.tick(); };
   tick(); S.timers.push(setInterval(tick,500));
+}
+
+/* ---------- 관리자 ---------- */
+async function viewAdmin(pin){
+  S.view='admin';
+  mount(`<div class="topbar"><div class="topbar-in"><button class="iconbtn" id="back">←</button><span class="phase"><span class="tag">관리자</span>이름 관리</span><span class="spacer"></span><button class="btn sm" id="refresh">↻ 새로고침</button></div></div>
+    <div class="page"><div class="card"><h3>이름 목록</h3>
+      <div id="adm"><div class="empty">불러오는 중…</div></div>
+      <div class="adm-foot"><button class="btn rose" id="admDel" disabled>고른 이름 삭제</button></div></div></div>`);
+  $('#back').onclick=viewLobby;
+  const load=async()=>{
+    let people; try{ people=(await Store.remote('adminList',{admin:pin})).people; }catch(e){ $('#adm').innerHTML='<div class="empty">불러오지 못했어요.</div>'; return; }
+    if(!$('#adm')) return;
+    $('#adm').innerHTML=people.length?`<table class="adm"><thead><tr><th></th><th>이름</th><th>면접</th><th>받은 평가</th><th>남긴 평가</th><th>최근</th><th></th></tr></thead><tbody>${people.map(p=>`<tr><td><input type="checkbox" value="${esc(p.name)}"></td><td><b>${esc(p.name)}</b>${p.account?'':' <small>(계정 없음)</small>'}</td><td>${p.sessions}</td><td>${p.received}</td><td>${p.given}</td><td>${dstr(p.last)}</td><td>${p.account?`<button class="btn sm ghost" data-reset="${esc(p.name)}">비밀번호 초기화</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">등록된 이름이 없어요.</div>';
+    const sync=()=>{ $('#admDel').disabled=!$('#adm').querySelector('input:checked'); };
+    $('#adm').querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=sync); sync();
+    $('#adm').querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{ const n=b.dataset.reset;
+      if(!await ask(`'${n}'의 비밀번호를 초기화할까요?\n기록은 그대로 두고, 다음에 이 이름으로 들어올 때 새 비밀번호를 정하게 돼요.`,'초기화')) return;
+      try{ await Store.remote('adminResetPin',{admin:pin,name:n}); toast(`'${n}' 비밀번호를 초기화했어요.`); load(); }catch(e){ toast('초기화하지 못했어요.'); } });
+  };
+  $('#admDel').onclick=async()=>{
+    const names=[...$('#adm').querySelectorAll('input:checked')].map(c=>c.value); if(!names.length) return;
+    if(!await ask(`${names.join(', ')}\n\n이 이름의 계정, 면접 기록, 받은 평가, 남긴 평가를 모두 지울까요?\n되돌릴 수 없어요.`,'모두 지우기',true)) return;
+    try{ await Store.remote('adminDelete',{admin:pin,names}); }catch(e){ toast('지우지 못했어요.'); return; }
+    const set=new Set(names), gone=Store.localSessions().filter(s=>set.has(s.name)).map(s=>s.id);
+    lsSet('iv.sessions',Store.localSessions().filter(s=>!set.has(s.name)));
+    lsSet('iv.evals',Store.localEvals().filter(e=>!set.has(e.examinee)&&!set.has(e.evaluator)));
+    gone.forEach(id=>{ IDB.del('audio',id); IDB.del('notes',id); });
+    toast(`${names.length}개 이름을 지웠어요.`); load(); };
+  load(); $('#refresh').onclick=load;
 }
 
 /* ---------- 내 기록 ---------- */
@@ -1443,12 +1470,12 @@ async function viewRecords(){
     return `<div class="list-item" data-id="${s.id}"><span class="nm" style="min-width:auto">${dstr(s.createdAt)}</span><span class="meta">구상형 ${s.g1}·${s.g2}·${s.g3}회 / 즉답형 ${s.j}회${s.totalSec?` · 답변 ${fmt(s.totalSec)}`:''}</span>${n?`<span class="pill ev">평가 ${n}</span>`:''}<span class="pill ${s.status==='완료'?'done':'live'}">${esc(s.status||'')}</span><button class="iconbtn del" title="이 기록 삭제" style="font-size:16px">✕</button></div>`; }).join(''):`<div class="empty">아직 기록이 없어요.</div>`;
   document.querySelectorAll('#lst .list-item').forEach(el=>el.onclick=e=>{
     if(e.target.closest('.del')){ e.stopPropagation();
-      ask('이 면접 기록을 지울까요?\n받은 평가와 녹음도 함께 지워지고, 이 문항들은 다시 출제될 수 있어요.','지우기',true).then(ok=>{ if(!ok) return;
+      ask('이 면접 기록을 지울까요?\n받은 평가도 함께 지워지고, 이 문항들은 다시 출제될 수 있어요.','지우기',true).then(ok=>{ if(!ok) return;
       Store.deleteSessions([el.dataset.id]).then(()=>{ toast('지웠어요.'); viewRecords(); }); }); return; }
     viewResult(el.dataset.id,true); });
   $('#delAll').onclick=async()=>{
     if(!list.length){ toast('지울 기록이 없어요.'); return; }
-    if(!await ask(`'${S.me}' 이름의 면접 기록 ${list.length}개를 모두 지울까요?\n받은 평가·녹음도 함께 지워지고 되돌릴 수 없어요.`,'모두 지우기',true)) return;
+    if(!await ask(`'${S.me}' 이름의 면접 기록 ${list.length}개를 모두 지울까요?\n받은 평가도 함께 지워지고 되돌릴 수 없어요.`,'모두 지우기',true)) return;
     await Store.deleteSessions(list.map(s=>s.id)); toast(`'${S.me}' 기록을 모두 지웠어요.`); viewLobby(); };
 }
 
